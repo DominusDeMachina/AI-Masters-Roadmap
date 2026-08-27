@@ -72,6 +72,109 @@ def set_repeat_table_header(row):
     tr_pr.append(marker)
 
 
+def prevent_row_split(row):
+    tr_pr = row._tr.get_or_add_trPr()
+    marker = OxmlElement("w:cantSplit")
+    marker.set(qn("w:val"), "true")
+    tr_pr.append(marker)
+
+
+def add_numbering_definition(doc, kind):
+    """Create one Word-native level-0 list definition."""
+    root = doc.part.numbering_part.element
+    abstract_ids = [
+        int(node.get(qn("w:abstractNumId")))
+        for node in root.findall(qn("w:abstractNum"))
+        if node.get(qn("w:abstractNumId")) is not None
+    ]
+    abstract_id = max(abstract_ids, default=-1) + 1
+
+    abstract = OxmlElement("w:abstractNum")
+    abstract.set(qn("w:abstractNumId"), str(abstract_id))
+    multi = OxmlElement("w:multiLevelType")
+    multi.set(qn("w:val"), "singleLevel")
+    abstract.append(multi)
+
+    level = OxmlElement("w:lvl")
+    level.set(qn("w:ilvl"), "0")
+    start = OxmlElement("w:start")
+    start.set(qn("w:val"), "1")
+    level.append(start)
+    num_fmt = OxmlElement("w:numFmt")
+    num_fmt.set(qn("w:val"), "bullet" if kind == "bullet" else "decimal")
+    level.append(num_fmt)
+    level_text = OxmlElement("w:lvlText")
+    level_text.set(qn("w:val"), "•" if kind == "bullet" else "%1.")
+    level.append(level_text)
+    suffix = OxmlElement("w:suff")
+    suffix.set(qn("w:val"), "tab")
+    level.append(suffix)
+    justification = OxmlElement("w:lvlJc")
+    justification.set(qn("w:val"), "left")
+    level.append(justification)
+
+    p_pr = OxmlElement("w:pPr")
+    tabs = OxmlElement("w:tabs")
+    tab = OxmlElement("w:tab")
+    tab.set(qn("w:val"), "num")
+    tab.set(qn("w:pos"), "720")
+    tabs.append(tab)
+    p_pr.append(tabs)
+    ind = OxmlElement("w:ind")
+    ind.set(qn("w:left"), "720")
+    ind.set(qn("w:hanging"), "360")
+    p_pr.append(ind)
+    level.append(p_pr)
+
+    r_pr = OxmlElement("w:rPr")
+    fonts = OxmlElement("w:rFonts")
+    fonts.set(qn("w:ascii"), "Calibri")
+    fonts.set(qn("w:hAnsi"), "Calibri")
+    r_pr.append(fonts)
+    level.append(r_pr)
+    abstract.append(level)
+    root.append(abstract)
+    return abstract_id
+
+
+def add_numbering_instance(doc, abstract_id):
+    root = doc.part.numbering_part.element
+    num_ids = [
+        int(node.get(qn("w:numId")))
+        for node in root.findall(qn("w:num"))
+        if node.get(qn("w:numId")) is not None
+    ]
+    num_id = max(num_ids, default=0) + 1
+    num = OxmlElement("w:num")
+    num.set(qn("w:numId"), str(num_id))
+    ref = OxmlElement("w:abstractNumId")
+    ref.set(qn("w:val"), str(abstract_id))
+    num.append(ref)
+    override = OxmlElement("w:lvlOverride")
+    override.set(qn("w:ilvl"), "0")
+    start_override = OxmlElement("w:startOverride")
+    start_override.set(qn("w:val"), "1")
+    override.append(start_override)
+    num.append(override)
+    root.append(num)
+    return num_id
+
+
+def apply_numbering(paragraph, num_id):
+    p_pr = paragraph._p.get_or_add_pPr()
+    num_pr = p_pr.find(qn("w:numPr"))
+    if num_pr is None:
+        num_pr = OxmlElement("w:numPr")
+        p_pr.append(num_pr)
+    ilvl = OxmlElement("w:ilvl")
+    ilvl.set(qn("w:val"), "0")
+    num = OxmlElement("w:numId")
+    num.set(qn("w:val"), str(num_id))
+    num_pr.extend([ilvl, num])
+    paragraph.paragraph_format.space_after = Pt(6)
+    paragraph.paragraph_format.line_spacing = 1.10
+
+
 def set_table_geometry(table, widths):
     table.autofit = False
     table.alignment = WD_TABLE_ALIGNMENT.LEFT
@@ -276,6 +379,7 @@ def add_table(doc, rows):
     set_repeat_table_header(table.rows[0])
 
     for r_idx, row in enumerate(rows):
+        prevent_row_split(table.rows[r_idx])
         for c_idx, text in enumerate(row):
             cell = table.cell(r_idx, c_idx)
             p = cell.paragraphs[0]
@@ -294,19 +398,21 @@ def add_table(doc, rows):
     after.paragraph_format.space_after = Pt(2)
 
 
-def render_markdown(doc, markdown):
+def render_markdown(doc, markdown, bullet_num_id, decimal_abstract_id):
     lines = markdown.splitlines()
     i = 0
     in_code = False
     code_lines = []
     title_seen = False
     subtitle_seen = False
+    ordered_num_id = None
 
     while i < len(lines):
         raw = lines[i]
         line = raw.rstrip()
 
         if line.startswith("```"):
+            ordered_num_id = None
             if in_code:
                 p = doc.add_paragraph(style="Code Block")
                 p.paragraph_format.keep_together = True
@@ -330,6 +436,7 @@ def render_markdown(doc, markdown):
             continue
 
         if line.startswith("| "):
+            ordered_num_id = None
             table_lines = []
             while i < len(lines) and lines[i].strip().startswith("|"):
                 table_lines.append(lines[i].strip())
@@ -345,6 +452,7 @@ def render_markdown(doc, markdown):
             continue
 
         if line.startswith("# ") and not title_seen:
+            ordered_num_id = None
             p = doc.add_paragraph()
             p.paragraph_format.space_before = Pt(10)
             p.paragraph_format.space_after = Pt(4)
@@ -355,6 +463,7 @@ def render_markdown(doc, markdown):
             continue
 
         if line.startswith("## ") and title_seen and not subtitle_seen:
+            ordered_num_id = None
             p = doc.add_paragraph()
             p.paragraph_format.space_before = Pt(0)
             p.paragraph_format.space_after = Pt(12)
@@ -369,18 +478,21 @@ def render_markdown(doc, markdown):
             continue
 
         if line.startswith("### "):
+            ordered_num_id = None
             p = doc.add_paragraph(style="Heading 2")
             add_inline(p, line[4:], default_size=13, default_color=BLUE)
             i += 1
             continue
 
         if line.startswith("## "):
+            ordered_num_id = None
             p = doc.add_paragraph(style="Heading 1")
             add_inline(p, line[3:], default_size=16, default_color=BLUE)
             i += 1
             continue
 
         if line.startswith("> "):
+            ordered_num_id = None
             p = doc.add_paragraph()
             p.paragraph_format.left_indent = Inches(0.22)
             p.paragraph_format.right_indent = Inches(0.12)
@@ -395,17 +507,23 @@ def render_markdown(doc, markdown):
             continue
 
         if re.match(r"^\d+\. ", line):
-            p = doc.add_paragraph(style="List Number")
+            if ordered_num_id is None:
+                ordered_num_id = add_numbering_instance(doc, decimal_abstract_id)
+            p = doc.add_paragraph()
+            apply_numbering(p, ordered_num_id)
             add_inline(p, re.sub(r"^\d+\. ", "", line))
             i += 1
             continue
 
         if line.startswith("- "):
-            p = doc.add_paragraph(style="List Bullet")
+            ordered_num_id = None
+            p = doc.add_paragraph()
+            apply_numbering(p, bullet_num_id)
             add_inline(p, line[2:])
             i += 1
             continue
 
+        ordered_num_id = None
         p = doc.add_paragraph()
         add_inline(p, line)
         i += 1
@@ -419,7 +537,15 @@ def main():
     output.parent.mkdir(parents=True, exist_ok=True)
     doc = Document()
     configure_document(doc)
-    render_markdown(doc, source.read_text(encoding="utf-8"))
+    bullet_abstract_id = add_numbering_definition(doc, "bullet")
+    decimal_abstract_id = add_numbering_definition(doc, "decimal")
+    bullet_num_id = add_numbering_instance(doc, bullet_abstract_id)
+    render_markdown(
+        doc,
+        source.read_text(encoding="utf-8"),
+        bullet_num_id,
+        decimal_abstract_id,
+    )
 
     core = doc.core_properties
     core.title = "Operations Copilot — Product Requirements Document"
