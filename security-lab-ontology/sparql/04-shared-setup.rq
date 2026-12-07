@@ -1,0 +1,9 @@
+PREFIX lab: <https://example.org/security-lab#>
+
+SELECT DISTINCT ?firstSession ?secondSession ?setup ?profile WHERE {
+  ?firstSession a lab:Session ; lab:usesSetup ?setup .
+  ?secondSession a lab:Session ; lab:usesSetup ?setup .
+  ?setup lab:profileName ?profile .
+  FILTER (STR(?firstSession) < STR(?secondSession))
+}
+ORDER BY ?firstSession ?secondSession ?setup

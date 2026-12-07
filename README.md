@@ -4,9 +4,12 @@
 
 ## Основные документы
 
+- [HTML-каталог всех материалов магистратуры](index.html)
 - [Годовой roadmap](ai-masters-roadmap-2026-2027.md)
 - [План самостоятельного обучения на сентябрь 2026](september-2026-daily-plan.md)
 - [PRD Operations Copilot](docs/operations-copilot-prd.md)
+- [C++ — пошаговый план по 32 компетенциям](docs/cpp-competency-roadmap.md)
+- [AIMA — анализ книги для курса 17–18 октября](research/aima-course-analysis-2026-10-18.md)
 - [Исследовательские материалы](research/)
 
 ## Доска проекта

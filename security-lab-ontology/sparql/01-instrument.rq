@@ -1,0 +1,10 @@
+PREFIX lab: <https://example.org/security-lab#>
+
+SELECT ?result ?session ?receiver ?beacon ?levelDBFS WHERE {
+  ?result a lab:SignalResult ;
+          lab:inSession ?session ;
+          lab:recordedBy ?receiver ;
+          lab:measuresBeacon ?beacon ;
+          lab:levelDBFS ?levelDBFS .
+}
+ORDER BY ?result

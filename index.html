@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="Каталог материалов магистратуры по системам искусственного интеллекта: учебный план, документы, исследования, проект и книга AIMA.">
+  <title>Магистратура по AI — материалы и AIMA</title>
+  <style>
+    :root {
+      --paper: #f6f5f1;
+      --surface: #fff;
+      --ink: #18242d;
+      --muted: #5c6a73;
+      --line: #dce1df;
+      --accent: #147d72;
+      --accent-deep: #0b5f58;
+      --warm: #bb5c37;
+      --dark: #122b35;
+      --radius: 18px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+      scroll-behavior: smooth;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+    body { margin: 0; line-height: 1.55; }
+    a { color: var(--accent-deep); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+    a:hover { color: var(--warm); }
+    a:focus-visible, input:focus-visible { outline: 3px solid #e49b72; outline-offset: 3px; }
+    .skip { position: absolute; left: -9999px; top: 8px; z-index: 10; padding: 10px; background: white; }
+    .skip:focus { left: 8px; }
+    .shell { max-width: 1240px; margin: auto; padding: 0 32px; }
+    .topbar { background: var(--surface); border-bottom: 1px solid var(--line); }
+    .topbar .shell { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 68px; }
+    .brand { font-weight: 800; letter-spacing: -.03em; color: var(--ink); text-decoration: none; white-space: nowrap; }
+    .brand span { color: var(--accent); }
+    .nav { display: flex; flex-wrap: wrap; gap: 10px 24px; font-size: .91rem; }
+    .nav a { color: var(--muted); text-decoration: none; font-weight: 600; }
+    .nav a:hover { color: var(--accent-deep); }
+    .hero { background: var(--dark); color: #f7f9f8; overflow: hidden; }
+    .hero .shell { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(260px, .7fr); gap: 48px; align-items: center; padding-top: 66px; padding-bottom: 66px; }
+    .hero h1 { font-size: clamp(2.45rem, 5vw, 4.7rem); line-height: 1.08; max-width: 740px; letter-spacing: -.055em; margin: 0 0 22px; }
+    .hero p { max-width: 660px; font-size: 1.1rem; color: #c8d8d8; margin: 0 0 28px; }
+    .hero a { color: #a9efe3; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+    .button { display: inline-flex; align-items: center; justify-content: center; min-height: 45px; padding: 10px 17px; border-radius: 9px; text-decoration: none; font-size: .94rem; font-weight: 750; }
+    .button.primary { background: #b8eee3; color: #103d3d; }
+    .button.primary:hover { background: white; color: #103d3d; }
+    .button.outline { color: white; border: 1px solid #6e8b90; }
+    .button.outline:hover { border-color: white; color: white; }
+    .hero-meta { border-left: 1px solid #45606a; padding-left: 25px; display: grid; gap: 22px; }
+    .hero-meta div { display: grid; gap: 3px; }
+    .hero-meta strong { font-size: 1.5rem; line-height: 1.1; letter-spacing: -.03em; }
+    .hero-meta span { color: #b7c9ca; font-size: .9rem; }
+    main { padding-top: 52px; padding-bottom: 80px; }
+    section { scroll-margin-top: 25px; margin-bottom: 64px; }
+    .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 22px; }
+    h2 { font-size: clamp(1.65rem, 3vw, 2.15rem); line-height: 1.18; letter-spacing: -.035em; margin: 0; }
+    h3 { font-size: 1.14rem; line-height: 1.25; margin: 0 0 9px; }
+    p { margin-top: 0; }
+    .subtle { color: var(--muted); }
+    .course { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(240px, .6fr); gap: 30px; padding: 30px 34px; border: 1px solid #cfded9; border-left: 5px solid var(--accent); background: var(--surface); border-radius: var(--radius); }
+    .course h3 { font-size: 1.45rem; letter-spacing: -.025em; }
+    .course p { margin-bottom: 13px; }
+    .course aside { padding: 18px 20px; background: #eef6f3; border-radius: 12px; }
+    .course aside dl { margin: 0; display: grid; gap: 12px; }
+    .course aside dt { color: var(--muted); font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; font-weight: 700; }
+    .course aside dd { margin: 2px 0 0; font-weight: 700; }
+    .book-layout { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(280px, .95fr); gap: 32px; }
+    .book-intro { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 28px 32px; }
+    .book-intro p { max-width: 65ch; }
+    .book-intro ul { padding-left: 20px; margin-bottom: 0; }
+    .book-intro li + li { margin-top: 9px; }
+    .book-route { border-top: 1px solid var(--line); }
+    .book-route li { padding: 13px 0; border-bottom: 1px solid var(--line); }
+    .book-route strong { display: block; color: var(--ink); }
+    .book-route span { color: var(--muted); font-size: .9rem; }
+    .book-route ol { list-style-position: inside; padding: 0; margin: 0; }
+    .note { border-left: 3px solid var(--warm); padding: 12px 16px; background: #f8ede5; border-radius: 0 9px 9px 0; margin-top: 22px; color: #553a2f; }
+    .note p { margin: 0; }
+    .library-tools { display: flex; align-items: center; justify-content: space-between; gap: 15px; margin: 0 0 24px; }
+    .search { width: min(100%, 460px); min-height: 44px; padding: 10px 15px; border: 1px solid #afbebd; border-radius: 9px; font: inherit; font-size: .95rem; background: var(--surface); color: var(--ink); }
+    .count { font-size: .88rem; color: var(--muted); white-space: nowrap; }
+    .resource-group { margin: 0 0 32px; }
+    .resource-group h3 { padding-bottom: 10px; border-bottom: 2px solid var(--ink); margin-bottom: 0; }
+    .resources { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; }
+    .resources li { display: flex; gap: 14px; padding: 16px 0; border-bottom: 1px solid var(--line); min-width: 0; }
+    .type { flex: 0 0 auto; align-self: start; min-width: 47px; text-align: center; background: #e3ece9; color: #245d59; border-radius: 5px; padding: 4px 5px; font-size: .68rem; letter-spacing: .04em; font-weight: 800; }
+    .type.pdf { color: #823c33; background: #f4e5e0; }
+    .type.doc { color: #315986; background: #e5edf6; }
+    .type.img { color: #766122; background: #f4edcf; }
+    .type.py { color: #655097; background: #ece7f7; }
+    .resource-text { min-width: 0; }
+    .resource-text a { font-weight: 700; text-decoration: none; }
+    .resource-text a:hover { text-decoration: underline; }
+    .resource-text small { display: block; color: var(--muted); font-size: .85rem; margin-top: 3px; }
+    .empty { padding: 18px; background: white; border: 1px solid var(--line); border-radius: 9px; }
+    .links-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .link-panel { padding: 20px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+    .link-panel p { color: var(--muted); font-size: .88rem; margin: 5px 0 0; }
+    .link-panel a { font-weight: 700; text-decoration: none; }
+    .link-panel a:hover { text-decoration: underline; }
+    .image-strip { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 25px; align-items: center; background: #e7eee9; border-radius: var(--radius); padding: 28px; }
+    .image-strip img { width: 100%; height: 215px; object-fit: cover; object-position: center top; border-radius: 9px; background: white; border: 1px solid var(--line); }
+    .image-strip p { color: var(--muted); }
+    footer { background: #e8ebe6; padding: 24px 0; color: var(--muted); font-size: .88rem; }
+    footer .shell { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+    @media (max-width: 900px) {
+      .hero .shell, .course, .book-layout { grid-template-columns: 1fr; }
+      .hero-meta { grid-template-columns: repeat(3, 1fr); border-left: 0; border-top: 1px solid #45606a; padding: 22px 0 0; }
+      .links-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 630px) {
+      .shell { padding-left: 18px; padding-right: 18px; }
+      .topbar .shell { align-items: flex-start; flex-direction: column; padding-top: 14px; padding-bottom: 14px; gap: 8px; }
+      .nav { gap: 8px 14px; }
+      .hero .shell { padding-top: 42px; padding-bottom: 43px; gap: 28px; }
+      .hero h1 { font-size: 2.4rem; }
+      .hero-meta { grid-template-columns: 1fr 1fr; gap: 13px; }
+      main { padding-top: 35px; }
+      section { margin-bottom: 48px; }
+      .course, .book-intro { padding: 22px; }
+      .resources, .links-grid, .image-strip { grid-template-columns: 1fr; }
+      .library-tools { align-items: stretch; flex-direction: column; }
+      .search { width: 100%; }
+    }
+    @media (prefers-reduced-motion: reduce) { :root { scroll-behavior: auto; } }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">К содержимому</a>
+  <header class="topbar">
+    <div class="shell">
+      <a class="brand" href="#top">AI Masters <span>2026–2027</span></a>
+      <nav class="nav" aria-label="Разделы страницы">
+        <a href="#course">Курс 17–18 октября</a>
+        <a href="#book">Книга AIMA</a>
+        <a href="#library">Мои материалы</a>
+        <a href="#sources">Источники</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="hero" id="top">
+    <div class="shell">
+      <div>
+        <h1>Все материалы магистратуры в одном месте</h1>
+        <p>План на 2026–2027 год, университетские документы, исследования и Operations Copilot. Отдельно — как использовать книгу Рассела и Норвига в курсе и дипломном проекте.</p>
+        <div class="hero-actions">
+          <a class="button primary" href="#library">Открыть каталог</a>
+          <a class="button outline" href="ai-masters-roadmap-2026-2027.md">Годовой roadmap</a>
+        </div>
+      </div>
+      <div class="hero-meta" aria-label="Программа">
+        <div><strong>1 год</strong><span>магистратура ФМИ Пловдив</span></div>
+        <div><strong>68 ECTS</strong><span>два семестра и дипломная работа</span></div>
+        <div><strong>Один проект</strong><span>Operations Copilot как практикум и исследовательский стенд</span></div>
+      </div>
+    </div>
+  </div>
+
+  <main class="shell" id="main">
+    <section id="course" aria-labelledby="course-title">
+      <div class="section-head"><h2 id="course-title">Курс 17–18 октября</h2></div>
+      <div class="course">
+        <div>
+          <h3>Насоки и състояние на съвременния изкуствен интелект</h3>
+          <p>Первые лекции дают контекст для чтения <em>Artificial Intelligence: A Modern Approach</em>. Связь книги с курсом основана на вашем уточнении; в опубликованном расписании обязательная литература не указана.</p>
+          <a href="https://fmi.uni-plovdiv.bg/index.jsp?id=5060&amp;ln=1" target="_blank" rel="noopener noreferrer">Официальное расписание 2026/27 ↗</a>
+        </div>
+        <aside aria-label="Детали занятий">
+          <dl>
+            <div><dt>Даты и время</dt><dd>17–18 октября 2026 · 9:00–17:00</dd></div>
+            <div><dt>Преподаватель</dt><dd>доц. д-р Венета Табакова-Комсалова</dd></div>
+            <div><dt>Место</dt><dd>547 к.з.</dd></div>
+          </dl>
+        </aside>
+      </div>
+    </section>
+
+    <section id="book" aria-labelledby="book-title">
+      <div class="section-head"><h2 id="book-title">Книга Russell &amp; Norvig: AIMA</h2></div>
+      <div class="book-layout">
+        <div class="book-intro">
+          <h3>Зачем она здесь</h3>
+          <p><em>Artificial Intelligence: A Modern Approach</em>, 4th US edition, полезна как фундамент: агенты и среды, поиск, планирование, представление знаний, неопределённость и решения. Для современных LLM, инструментов, RAG и evals нужны дополнительные источники.</p>
+          <ul>
+            <li><a href="research/aima-course-analysis-2026-10-18.md">Мой анализ и маршрут чтения под этот курс</a></li>
+            <li><a href="https://aima.cs.berkeley.edu/" target="_blank" rel="noopener noreferrer">Официальный сайт AIMA, упражнения и код ↗</a></li>
+            <li><a href="https://aima.cs.berkeley.edu/contents.html" target="_blank" rel="noopener noreferrer">Подробное оглавление 4th US edition ↗</a></li>
+            <li><a href="https://chatgpt.com/share/6ad4a03c-046c-83ed-b2b2-0358c439c261" target="_blank" rel="noopener noreferrer">Исходная беседа о книге ↗</a></li>
+          </ul>
+          <div class="note"><p><strong>Поправка:</strong> в беседе этика названа главой 26. В официальном оглавлении US edition глава 26 — <em>Robotics</em>, а <em>Philosophy, Ethics, and Safety of AI</em> — глава 27.</p></div>
+        </div>
+        <div class="book-route">
+          <h3>Приоритет чтения</h3>
+          <ol>
+            <li><strong>Главы 1–2: ориентир для вводного курса</strong><span>Что такое AI, агент, среда и критерий успеха.</span></li>
+            <li><strong>Главы 3–4 и 11: действия и планирование</strong><span>Поиск, работа при неопределённости и явный workflow.</span></li>
+            <li><strong>Главы 7–10: знания и правила</strong><span>Логика, вывод, онтологии и ограничения.</span></li>
+            <li><strong>Главы 12–18: риск и решения</strong><span>Вероятности, полезность, выбор действия и multiagent.</span></li>
+            <li><strong>Главы 21–22 и 27: по потребности</strong><span>Обучение, reinforcement learning, этика и безопасность.</span></li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section id="library" aria-labelledby="library-title">
+      <div class="section-head"><h2 id="library-title">Материалы репозитория</h2></div>
+      <div class="library-tools">
+        <label for="resource-search" class="visually-hidden">Поиск по материалам</label>
+        <input class="search" id="resource-search" type="search" placeholder="Найти документ, тему или формат…" autocomplete="off">
+        <span class="count" id="resource-count" aria-live="polite">19 материалов</span>
+      </div>
+
+      <div class="resource-group">
+        <h3>План, продукт и поступление</h3>
+        <ul class="resources">
+          <li><span class="type">MD</span><div class="resource-text"><a href="README.md">Описание репозитория</a><small>Точка входа и ссылка на проектную доску.</small></div></li>
+          <li><span class="type">MD</span><div class="resource-text"><a href="ai-masters-roadmap-2026-2027.md">Годовой roadmap 2026–2027</a><small>Программа, дисциплины, capstone, календарь и ресурсы.</small></div></li>
+          <li><span class="type">MD</span><div class="resource-text"><a href="september-2026-daily-plan.md">План на сентябрь 2026</a><small>Задачи по дням и недельные контрольные точки.</small></div></li>
+          <li><span class="type">MD</span><div class="resource-text"><a href="docs/operations-copilot-prd.md">Operations Copilot — PRD</a><small>Требования, архитектура, эксперимент и критерии выпуска.</small></div></li>
+          <li><span class="type doc">DOCX</span><div class="resource-text"><a href="docs/operations-copilot-prd-v0.1.docx">Operations Copilot — версия Word</a><small>Редактируемый документ PRD v0.1.</small></div></li>
+          <li><span class="type pdf">PDF</span><div class="resource-text"><a href="output/pdf/checklist-dokumentov-postuplenie-fmi-pu-2026-2027.pdf">Чеклист документов для поступления</a><small>PDF по приёму в ФМИ Пловдив.</small></div></li>
+          <li><span class="type img">PNG</span><div class="resource-text"><a href="ai-systems-engineer-roadmap-infographic.png">Инфографика AI Systems Engineer</a><small>Визуальная карта профессионального маршрута.</small></div></li>
+        </ul>
+      </div>
+
+      <div class="resource-group">
+        <h3>Исследования и сравнения</h3>
+        <ul class="resources">
+          <li><span class="type">MD</span><div class="resource-text"><a href="research/aima-course-analysis-2026-10-18.md">AIMA для курса 17–18 октября</a><small>Мой анализ беседы, поправка к главам и маршрут чтения.</small></div></li>
+          <li><span class="type">MD</span><div class="resource-text"><a href="research/fmi-plovdiv-ai-masters-evaluation.md">Оценка AI-магистратуры ФМИ Пловдив</a><small>Учебный план, сильные стороны и пробелы программы.</small></div></li>
+          <li><span class="type">MD</span><div class="resource-text"><a href="research/fmi-plovdiv-vs-fmi-sofia-ai-2026.md">ФМИ Пловдив и ФМИ София</a><small>Сравнение программ в разрезе AI.</small></div></li>
+          <li><span class="type">MD</span><div class="resource-text"><a href="research/ontology-practical-projects.md">Практические проекты по онтологиям</a><small>Открытые примеры для курса и capstone.</small></div></li>
+          <li><span class="type">MD</span><div class="resource-text"><a href="research/agent-security-masters-phd-project-2026-10-04.md">Безопасность агентов: MSc → PhD</a><small>Узкий дипломный вопрос и исследовательское продолжение.</small></div></li>
+          <li><span class="type">MD</span><div class="resource-text"><a href="research/agent-security-primary-sources-2026-10-04.md">Первоисточники по безопасности агентов</a><small>Сопоставление prior art, угроз и ограничений.</small></div></li>
+          <li><span class="type">MD</span><div class="resource-text"><a href="research/ratel-research-assessment-2026-10-04.md">Ratel как исследовательский стенд</a><small>Оценка кода, границ безопасности и эксперимента.</small></div></li>
+          <li><span class="type">MD</span><div class="resource-text"><a href="research/python-youtube-channels-ru-uk.md">Видео по современному Python</a><small>Русские и украинские учебные ресурсы.</small></div></li>
+        </ul>
+      </div>
+
+      <div class="resource-group">
+        <h3>Учебные заметки и вспомогательные файлы</h3>
+        <ul class="resources">
+          <li><span class="type">MD</span><div class="resource-text"><a href="docs/2026-09-03-python-delta-audit.md">Python delta-аудит</a><small>Отличия production Python от TypeScript и C#.</small></div></li>
+          <li><span class="type">MD</span><div class="resource-text"><a href="docs/cpp-competency-roadmap.md">C++ — 32 компетенции</a><small>Пошаговый инженерный план и измеримые эксперименты.</small></div></li>
+          <li><span class="type py">PY</span><div class="resource-text"><a href="scripts/build_admission_documents_checklist_pdf.py">Генератор чеклиста поступления</a><small>Исходный Python-скрипт для PDF.</small></div></li>
+          <li><span class="type py">PY</span><div class="resource-text"><a href="scripts/build_operations_copilot_prd.py">Генератор Word PRD</a><small>Исходный Python-скрипт для DOCX.</small></div></li>
+        </ul>
+      </div>
+      <p class="empty" id="no-results" hidden>Ничего не найдено. Попробуйте другую тему или название файла.</p>
+    </section>
+
+    <section id="sources" aria-labelledby="sources-title">
+      <div class="section-head"><h2 id="sources-title">Официальные и учебные источники</h2></div>
+      <div class="links-grid">
+        <div class="link-panel"><a href="https://fmi.uni-plovdiv.bg/index.jsp?id=5245&amp;ln=1" target="_blank" rel="noopener noreferrer">Учебный план ФМИ ↗</a><p>Одногодичная AI-программа, набор 2026/27.</p></div>
+        <div class="link-panel"><a href="https://fmi.uni-plovdiv.bg/index.jsp?id=5060&amp;ln=1" target="_blank" rel="noopener noreferrer">Расписание зимнего семестра ↗</a><p>Даты, преподаватели, аудитория и экзамены.</p></div>
+        <div class="link-panel"><a href="https://github.com/users/DominusDeMachina/projects/2" target="_blank" rel="noopener noreferrer">Доска проекта ↗</a><p>Приватные задачи и приоритеты AI Masters Roadmap.</p></div>
+        <div class="link-panel"><a href="https://aima.cs.berkeley.edu/" target="_blank" rel="noopener noreferrer">AIMA, официальный сайт ↗</a><p>Книга Russell и Norvig, оглавление, упражнения и код.</p></div>
+        <div class="link-panel"><a href="https://mitpress.mit.edu/9780262048644/understanding-deep-learning/" target="_blank" rel="noopener noreferrer">Understanding Deep Learning ↗</a><p>Дополнение по современным нейросетям.</p></div>
+        <div class="link-panel"><a href="https://web.stanford.edu/~jurafsky/slp3/" target="_blank" rel="noopener noreferrer">Speech and Language Processing ↗</a><p>Обновляемый учебник по NLP и языковым моделям.</p></div>
+      </div>
+    </section>
+
+    <section aria-labelledby="visual-title">
+      <div class="image-strip">
+        <div>
+          <h2 id="visual-title">Общая карта пути</h2>
+          <p>Инфографика показывает связь технических компетенций, проекта и выхода на роль AI Systems Engineer.</p>
+          <a href="ai-systems-engineer-roadmap-infographic.png">Открыть изображение в полном размере ↗</a>
+        </div>
+        <a href="ai-systems-engineer-roadmap-infographic.png" aria-label="Открыть инфографику в полном размере"><img src="ai-systems-engineer-roadmap-infographic.png" alt="Инфографика маршрута AI Systems Engineer" loading="lazy"></a>
+      </div>
+    </section>
+  </main>
+
+  <footer><div class="shell"><span>AI Masters Roadmap · обновлено 18 октября 2026</span><span>Локальный каталог: ссылки на файлы открываются из этой папки репозитория.</span></div></footer>
+  <script>
+    const input = document.getElementById('resource-search');
+    const groups = [...document.querySelectorAll('.resource-group')];
+    const count = document.getElementById('resource-count');
+    const empty = document.getElementById('no-results');
+    function filterResources() {
+      const query = input.value.trim().toLocaleLowerCase('ru');
+      let visible = 0;
+      for (const group of groups) {
+        let groupVisible = 0;
+        for (const item of group.querySelectorAll('li')) {
+          const match = item.textContent.toLocaleLowerCase('ru').includes(query);
+          item.hidden = !match;
+          if (match) { visible++; groupVisible++; }
+        }
+        group.hidden = groupVisible === 0;
+      }
+      count.textContent = `${visible} ${visible === 1 ? 'материал' : visible < 5 && visible > 1 ? 'материала' : 'материалов'}`;
+      empty.hidden = visible !== 0;
+    }
+    input.addEventListener('input', filterResources);
+    filterResources();
+  </script>
+</body>
+</html>

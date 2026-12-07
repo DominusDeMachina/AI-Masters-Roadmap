@@ -1,0 +1,13 @@
+PREFIX lab: <https://example.org/security-lab#>
+
+SELECT ?result ?time ?latitude ?longitude WHERE {
+  ?result a lab:SignalResult ;
+          lab:observedAt ?time ;
+          lab:hasSynchronizedReport ?report .
+  ?report a lab:ConfirmedFix ;
+          lab:reportedAt ?fixTime ;
+          lab:latitudeDeg ?latitude ;
+          lab:longitudeDeg ?longitude .
+  FILTER (?time = ?fixTime)
+}
+ORDER BY ?time ?result

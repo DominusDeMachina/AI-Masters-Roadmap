@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Линейная алгебра — понятный разбор лекции 1–2</title>
+  <link rel="stylesheet" href="linear-algebra-guide.css">
+  <script src="linear-algebra-guide.js" defer></script>
+</head>
+<body>
+  <div class="progress" id="reading-progress" aria-hidden="true"></div>
+  <details class="mobile-toc">
+    <summary>Содержание урока</summary>
+    <nav aria-label="Содержание для мобильного экрана">
+      <a href="#systems">1. Системы уравнений</a><a href="#matrices">2. Матрицы</a>
+      <a href="#gauss">3. Метод Гаусса</a><a href="#spaces">4. Векторные пространства</a>
+      <a href="#basis">5. Базис и ранг</a><a href="#maps">6. Линейные отображения</a>
+      <a href="#coordinates">7. Смена базиса</a><a href="#affine">8. Аффинные пространства</a>
+      <a href="#quiz">Тест: 12 вопросов</a>
+    </nav>
+  </details>
+  <div class="page">
+    <aside class="toc" aria-label="Содержание">
+      <div class="toc-inner">
+        <a class="brand" href="#top">Линейная алгебра</a>
+        <p class="brand-sub">Разбор лекции 1–2 · 42 слайда</p>
+        <h2>Содержание</h2>
+        <nav class="toc-list">
+          <a href="#systems"><span>1.</span> Системы уравнений</a>
+          <a href="#matrices"><span>2.</span> Матрицы и действия</a>
+          <a href="#gauss"><span>3.</span> Метод Гаусса</a>
+          <a href="#spaces"><span>4.</span> Векторные пространства</a>
+          <a href="#basis"><span>5.</span> Независимость, базис и ранг</a>
+          <a href="#maps"><span>6.</span> Линейные отображения</a>
+          <a href="#coordinates"><span>7.</span> Смена базиса</a>
+          <a href="#affine"><span>8.</span> Аффинные пространства</a>
+          <a href="#quiz"><span>✓</span> Тест: 12 вопросов</a>
+        </nav>
+        <div class="toc-source">
+          Проверяемые определения и формулы взяты из слайдов преподавателя.
+          <a href="ТОСИИ-р.1-2_ч.1.pdf">Открыть начало лекции ↗</a>
+          <a href="mml-book.pdf">Книга для пояснений ↗</a>
+        </div>
+      </div>
+    </aside>
+
+    <main id="top">
+      <header class="hero">
+        <h1>Линейная алгебра: понять, а не заучить</h1>
+        <p>Сначала разберём смысл на знакомых ситуациях и рисунках. Затем запишем те же идеи формулами, которые могут встретиться в тесте.</p>
+        <div class="hero-path"><strong>Одна линия мысли:</strong> ресурсы <i>→</i> уравнения <i>→</i> матрица <i>→</i> свободные направления <i>→</i> базис и ранг <i>→</i> отображение</div>
+        <p class="hero-meta">Опора: лекция «1–2. Линейна алгебра», разделы 2.1–2.8. Примеры и рисунки здесь добавлены для понимания.</p>
+      </header>
+
+      <section class="lesson" id="systems">
+        <h2><span class="n">1.</span> Системы линейных уравнений</h2>
+        <p class="lead">Система уравнений — это несколько требований, которые должны выполняться одновременно. Решение — набор чисел, удовлетворяющий каждому требованию.</p>
+        <div class="example">
+          <p class="example-label">По мотивам примера из лекции: производственный план</p>
+          <p>Мастерская выпускает изделия A и B. Изделие A расходует 2 единицы ресурса 1 и 1 единицу ресурса 2; изделие B — по 1 единице каждого. На складе 5 единиц первого ресурса и 3 второго. Сколько изделий сделать, чтобы использовать всё?</p>
+          <div class="three-col">
+            <div>
+              <h4>Записываем данные</h4>
+              <table class="data-table">
+                <thead><tr><th>Изделие</th><th>Ресурс 1</th><th>Ресурс 2</th></tr></thead>
+                <tbody><tr><td>A</td><td>2</td><td>1</td></tr><tr><td>B</td><td>1</td><td>1</td></tr></tbody>
+              </table>
+              <p class="small"><span class="math">x</span> — число изделий A, <span class="math">y</span> — число изделий B.</p>
+            </div>
+            <div>
+              <h4>Получаем две строки</h4>
+              <div class="formula">2x + y = 5<br>x + y = 3</div>
+              <p>Вычитаем вторую строку из первой: <span class="math">x = 2</span>. Подставляем: <span class="math">y = 1</span>.</p>
+            </div>
+            <div>
+              <h4>Проверяем смысл</h4>
+              <p>Ресурс 1: <span class="math">2·2 + 1 = 5</span>.<br>Ресурс 2: <span class="math">2 + 1 = 3</span>.</p>
+              <p><strong>Ответ:</strong> два изделия A и одно B.</p>
+            </div>
+          </div>
+        </div>
+        <figure class="figure">
+          <svg viewBox="0 0 560 290" role="img" aria-labelledby="systems-title systems-desc">
+            <title id="systems-title">Две прямые пересекаются в точке два, один</title>
+            <desc id="systems-desc">Синим показано уравнение 2x плюс y равно 5, оранжевым x плюс y равно 3. Их пересечение соответствует решению x равно 2, y равно 1.</desc>
+            <defs><marker id="axis-arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8" fill="#4b5871"/></marker></defs>
+            <line class="axis" x1="60" y1="250" x2="345" y2="250" marker-end="url(#axis-arrow)"/>
+            <line class="axis" x1="60" y1="250" x2="60" y2="28" marker-end="url(#axis-arrow)"/>
+            <g class="grid"><line x1="130" y1="250" x2="130" y2="40"/><line x1="200" y1="250" x2="200" y2="40"/><line x1="270" y1="250" x2="270" y2="40"/><line x1="60" y1="210" x2="330" y2="210"/><line x1="60" y1="170" x2="330" y2="170"/><line x1="60" y1="130" x2="330" y2="130"/><line x1="60" y1="90" x2="330" y2="90"/><line x1="60" y1="50" x2="330" y2="50"/></g>
+            <line class="blue" x1="60" y1="50" x2="235" y2="250"/>
+            <line class="orange" x1="60" y1="130" x2="270" y2="250"/>
+            <line x1="200" y1="210" x2="200" y2="250" stroke="#8994aa" stroke-dasharray="4 4"/>
+            <line x1="60" y1="210" x2="200" y2="210" stroke="#8994aa" stroke-dasharray="4 4"/>
+            <circle cx="200" cy="210" r="6" fill="#14213e"/>
+            <text x="192" y="269">2</text><text x="43" y="215">1</text><text x="351" y="254">x</text><text x="54" y="18">y</text>
+            <text class="blue-text" x="355" y="73">2x + y = 5</text>
+            <text class="orange-text" x="355" y="103">x + y = 3</text>
+            <text x="214" y="202">(2, 1)</text>
+          </svg>
+          <figcaption>Каждое уравнение задаёт прямую. Общий ответ находится там, где прямые пересекаются.</figcaption>
+        </figure>
+        <div class="simulator">
+          <h3>Попробуй сам: сколько изделий выпустить?</h3>
+          <p>Меняй количества и наблюдай, укладывается ли план в запасы. Равенство обоих расходов запасам даст точное решение системы.</p>
+          <div class="sliders">
+            <div><label class="slider-label" for="prod-a"><span>Изделий A</span><output id="prod-a-value">2</output></label><input id="prod-a" type="range" min="0" max="5" step="1" value="2"></div>
+            <div><label class="slider-label" for="prod-b"><span>Изделий B</span><output id="prod-b-value">1</output></label><input id="prod-b" type="range" min="0" max="5" step="1" value="1"></div>
+          </div>
+          <div class="meters">
+            <div><div class="meter-label"><span>Ресурс 1: 2A + B</span><output id="resource-one">5 из 5</output></div><div class="meter-track"><div class="meter-fill" id="resource-one-fill"></div></div></div>
+            <div><div class="meter-label"><span>Ресурс 2: A + B</span><output id="resource-two">3 из 3</output></div><div class="meter-track"><div class="meter-fill orange-fill" id="resource-two-fill"></div></div></div>
+          </div>
+          <p class="sim-result" id="sim-result" aria-live="polite">Точное решение: оба запаса использованы полностью.</p>
+        </div>
+        <div class="callout"><strong>Запись из лекции: Ax = b.</strong><p>Каждая строка матрицы <span class="math">A</span> — одно ограничение; каждый столбец — вклад одной неизвестной. <span class="math">x</span> содержит неизвестные, <span class="math">b</span> — требуемый результат.</p></div>
+        <p>Прямые могут пересечься один раз, совпасть или быть параллельными. Поэтому система имеет одно решение, бесконечно много решений или ни одного. Другого конечного количества решений у линейной системы над <span class="math">ℝ</span> нет.</p>
+        <p class="source-line">Слайды 4–5: <a href="ТОСИИ-р.1-2_ч.1.pdf">часть 1</a>. Книга: глава 2.1, стр. 19–22.</p>
+      </section>
+
+      <section class="lesson" id="matrices">
+        <h2><span class="n">2.</span> Матрицы: таблица, которая выполняет действие</h2>
+        <p class="lead">Матрица хранит коэффициенты системы, но полезнее представлять её как устройство: подаём набор чисел на вход, получаем новый набор на выходе.</p>
+        <p>Для нашего примера <span class="math">A</span> и <span class="math">x</span> можно записать так:</p>
+        <div class="formula-row">
+          <div class="formula">A =
+            <span class="matrix" aria-label="матрица: первая строка 2, 1; вторая строка 1, 1"><span class="row"><span>2</span><span>1</span></span><span class="row"><span>1</span><span>1</span></span></span>
+            ,&nbsp; x =
+            <span class="matrix" aria-label="вектор x, y"><span class="row"><span>x</span></span><span class="row"><span>y</span></span></span>
+          </div>
+          <div class="formula">Ax =
+            <span class="matrix" aria-label="вектор 2x плюс y, x плюс y"><span class="row"><span>2x + y</span></span><span class="row"><span>x + y</span></span></span>
+          </div>
+        </div>
+        <p>Столбцы <span class="math">A</span> — это вклады отдельных неизвестных. В нашем примере первый столбец говорит, сколько ресурсов требует одно изделие A; второй — сколько требует B. Отсюда другая запись: <span class="math">Ax = x·a₁ + y·a₂</span>.</p>
+        <div class="two-col">
+          <div>
+            <h4>Размеры — первая проверка в тесте</h4>
+            <p>Если <span class="math">A</span> размера <span class="math">m×n</span>, а <span class="math">B</span> размера <span class="math">n×k</span>, то <span class="math">AB</span> имеет размер <span class="math">m×k</span>. Внутренние размеры должны совпасть.</p>
+            <div class="formula">(m × n) · (n × k) = (m × k)</div>
+          </div>
+          <div>
+            <h4>Порядок важен</h4>
+            <p>Умножение матриц — последовательность действий. Сначала <span class="math">B</span>, затем <span class="math">A</span> даёт <span class="math">AB</span>. Поэтому обычно <span class="math">AB ≠ BA</span>, а обратное действие выполняется в обратном порядке.</p>
+            <div class="formula">(AB)⁻¹ = B⁻¹A⁻¹</div>
+          </div>
+        </div>
+        <figure class="figure">
+          <svg viewBox="0 0 590 180" role="img" aria-labelledby="matrix-flow-title matrix-flow-desc">
+            <title id="matrix-flow-title">Матрица преобразует входные величины в расход ресурсов</title>
+            <desc id="matrix-flow-desc">Вектор с числами изделий A и B поступает в матрицу расходов и превращается в вектор расходов ресурсов 1 и 2.</desc>
+            <rect x="18" y="45" width="150" height="90" fill="#eaf0ff" stroke="#2358cf"/><text x="43" y="75">Вход: изделия</text><text x="65" y="105" class="blue-text">(x, y)</text>
+            <path d="M172 90H235" class="axis" marker-end="url(#axis-arrow)"/>
+            <rect x="239" y="45" width="113" height="90" fill="#fff2e8" stroke="#df681a"/><text x="269" y="74">Матрица</text><text x="281" y="104" class="orange-text">A</text>
+            <path d="M355 90H419" class="axis" marker-end="url(#axis-arrow)"/>
+            <rect x="423" y="45" width="150" height="90" fill="#eaf0ff" stroke="#2358cf"/><text x="439" y="75">Выход: ресурсы</text><text x="451" y="105" class="blue-text">Ax = b</text>
+          </svg>
+          <figcaption>Так можно читать почти любую матрицу из лекции: что подаётся на вход, как смешиваются величины и что выходит.</figcaption>
+        </figure>
+        <p>Единичная матрица <span class="math">I</span> оставляет вектор без изменения. Обратная <span class="math">A⁻¹</span> «отменяет» действие <span class="math">A</span>: <span class="math">A⁻¹A = AA⁻¹ = I</span>. Она существует только для подходящей квадратной обратимой матрицы. Транспонирование <span class="math">Aᵀ</span> меняет строки со столбцами; запомни <span class="math">(AB)ᵀ = BᵀAᵀ</span>. Симметричная матрица равна своей транспонированной.</p>
+        <div class="callout orange"><strong>Типичная ловушка.</strong><p>«Полный ранг» прямоугольной матрицы не делает её обратимой. Для обычной обратной матрицы она должна быть квадратной.</p></div>
+        <p class="video-link">Посмотреть рисунок в движении: <a href="https://www.youtube.com/watch?v=kYB8IZa5AuE" target="_blank" rel="noopener noreferrer">3Blue1Brown — линейные преобразования и матрицы ↗</a>; <a href="https://www.youtube.com/watch?v=XkY2DOUCWMU" target="_blank" rel="noopener noreferrer">умножение матриц как последовательность преобразований ↗</a>.</p>
+        <p class="source-line">Слайды 6–12: <a href="ТОСИИ-р.1-2_ч.1.pdf">часть 1</a>, <a href="ТОСИИ-р.1-2_ч.2.pdf">часть 2</a>. Книга: глава 2.2, стр. 22–27.</p>
+      </section>
+
+      <section class="lesson" id="gauss">
+        <h2><span class="n">3.</span> Метод Гаусса: аккуратно убираем неизвестные</h2>
+        <p class="lead">Это способ упростить систему, не меняя её ответа. Представь несколько весов с одинаковым набором грузов: если из одного равенства вычесть другое, сохраняется верная информация, но лишняя неизвестная исчезает.</p>
+        <ol class="steps">
+          <li><strong>Запиши расширенную матрицу</strong> <span class="math">[A | b]</span>: слева коэффициенты, справа ответы.</li>
+          <li><strong>Делай допустимые операции со строками:</strong> перестановка; умножение на ненулевое число; прибавление кратной другой строки.</li>
+          <li><strong>Найди опорные элементы.</strong> Столбцы без опор дают свободные переменные. При необходимости доведи форму до приведённой ступенчатой.</li>
+          <li><strong>Проверь противоречие:</strong> строка <span class="math">[0 … 0 | c]</span> при <span class="math">c ≠ 0</span> означает <span class="math">0 = c</span>, то есть решений нет.</li>
+        </ol>
+        <div class="example">
+          <p class="example-label">Тот же производственный пример — уже по Гауссу</p>
+          <div class="formula-row">
+            <div class="formula">
+              <span class="matrix" aria-label="расширенная матрица: 2 1 вертикальная черта 5; 1 1 вертикальная черта 3"><span class="row"><span>2</span><span>1</span><span>| 5</span></span><span class="row"><span>1</span><span>1</span><span>| 3</span></span></span>
+            </div>
+            <span class="math">R₁ ← R₁ − 2R₂</span>
+            <div class="formula">
+              <span class="matrix" aria-label="матрица: 0 минус 1 вертикальная черта минус 1; 1 1 вертикальная черта 3"><span class="row"><span>0</span><span>−1</span><span>| −1</span></span><span class="row"><span>1</span><span>1</span><span>| 3</span></span></span>
+            </div>
+          </div>
+          <p>Первая новая строка даёт <span class="math">−y = −1</span>, значит <span class="math">y = 1</span>. Вторая даёт <span class="math">x + 1 = 3</span>, значит <span class="math">x = 2</span>.</p>
+        </div>
+        <div class="case-strip" aria-label="Три исхода системы">
+          <div class="case"><span class="line-swatch">╳</span><b>Одно решение</b>Прямые пересекаются; свободных переменных нет.</div>
+          <div class="case"><span class="line-swatch">∥</span><b>Нет решений</b>Прямые параллельны; появляется строка <span class="math">0 = c ≠ 0</span>.</div>
+          <div class="case"><span class="line-swatch">═</span><b>Бесконечно много</b>Нет противоречия, но есть свободная переменная.</div>
+        </div>
+        <h3>Почему частное и общее решение — разные вещи?</h3>
+        <p>Одно найденное решение <span class="math">xₚ</span> — лишь одна точка. Если существует ненулевой вектор <span class="math">v</span> с <span class="math">Av = 0</span>, к нему можно прибавить любое кратное <span class="math">v</span>: результат <span class="math">Ax</span> не изменится. Значит, все ответы образуют <span class="math">x = xₚ + ker(A)</span>. Для однородной системы <span class="math">Ax = 0</span> нулевое решение есть всегда.</p>
+        <p>Гаусс нужен в лекции ещё и для вычисления обратной матрицы, ранга, проверки независимости и поиска базиса. Столбец с опорой указывает независимое направление.</p>
+        <p class="video-link">Геометрический взгляд на решения и обратную матрицу: <a href="https://www.youtube.com/watch?v=uQhTuRlWMxw" target="_blank" rel="noopener noreferrer">3Blue1Brown — inverse matrices, column space and null space ↗</a>.</p>
+        <p class="source-line">Слайды 13–20: <a href="ТОСИИ-р.1-2_ч.3.pdf">часть 3</a>, <a href="ТОСИИ-р.1-2_ч.4.pdf">часть 4</a>. Книга: глава 2.3, стр. 27–35.</p>
+      </section>
+
+      <section class="lesson" id="spaces">
+        <h2><span class="n">4.</span> Векторное пространство: какие движения разрешены?</h2>
+        <p class="lead">Вектор — это не обязательно стрелка. Им может быть список чисел, матрица или другой объект. Главное: такие объекты можно складывать и растягивать числом, соблюдая правила.</p>
+        <p>Множество называется векторным пространством, когда сложение и умножение на число остаются внутри него, а также выполняются привычные свойства вроде нулевого вектора, противоположного вектора и распределительного закона. Здесь <em>число</em>, на которое умножают вектор, называют <strong>скаляром</strong>. Лекция начинает это с понятия <strong>группы</strong>: по сложению векторы образуют абелеву группу. Это значит, что есть нулевой вектор, у каждого вектора есть противоположный, а порядок сложения не влияет на результат: <span class="math">u+v=v+u</span>. Нюанс для теста: все действительные числа по умножению не образуют группу — у нуля нет обратного.</p>
+        <h3>Подпространство — часть пространства, которая ведёт себя так же</h3>
+        <p>Для подмножества <span class="math">U</span> проверь три вещи: <span class="math">0 ∈ U</span>; если <span class="math">u,v ∈ U</span>, то <span class="math">u+v ∈ U</span>; если <span class="math">u ∈ U</span>, то <span class="math">λu ∈ U</span> для любого <span class="math">λ</span>. Это практический способ распознать подпространство без перечисления всех аксиом.</p>
+        <figure class="figure">
+          <svg viewBox="0 0 580 280" role="img" aria-labelledby="space-title space-desc">
+            <title id="space-title">Прямая через начало и сдвинутая прямая</title>
+            <desc id="space-desc">Синяя прямая y равно 2x проходит через начало координат и является подпространством. Оранжевая прямая y равно 2x плюс 1 не проходит через начало и является аффинной.</desc>
+            <line class="axis" x1="48" y1="222" x2="538" y2="222" marker-end="url(#axis-arrow)"/><line class="axis" x1="230" y1="254" x2="230" y2="25" marker-end="url(#axis-arrow)"/>
+            <line class="blue" x1="136" y1="410" x2="323" y2="35"/><line class="orange" x1="136" y1="370" x2="305" y2="32"/>
+            <circle cx="230" cy="222" r="6" fill="#2358cf"/><text x="235" y="242">0</text>
+            <text class="blue-text" x="350" y="77">y = 2x</text><text x="350" y="99">проходит через 0</text>
+            <text class="orange-text" x="350" y="145">y = 2x + 1</text><text x="350" y="167">сдвинута вверх</text>
+            <text x="542" y="226">x</text><text x="221" y="18">y</text>
+          </svg>
+          <figcaption>Нулевая точка — быстрый фильтр. Сдвинутая прямая не может быть векторным подпространством.</figcaption>
+        </figure>
+        <p><strong>Из лекции:</strong> решения <span class="math">Ax=0</span> образуют подпространство. Решения <span class="math">Ax=b</span> при <span class="math">b≠0</span>, если существуют, обычно образуют сдвинутую, то есть аффинную, версию такого пространства.</p>
+        <p class="video-link">Для интуиции: <a href="https://www.youtube.com/watch?v=fNk_zzaMoSs" target="_blank" rel="noopener noreferrer">3Blue1Brown — vectors, what even are they? ↗</a> · <a href="https://www.youtube.com/watch?v=k7RM-ot2NWY" target="_blank" rel="noopener noreferrer">linear combinations, span and basis ↗</a>.</p>
+        <p class="source-line">Слайды 21–24: <a href="ТОСИИ-р.1-2_ч.4.pdf">часть 4</a>. Книга: глава 2.4, стр. 35–40.</p>
+      </section>
+
+      <section class="lesson" id="basis">
+        <h2><span class="n">5.</span> Независимость, базис и ранг: сколько новой информации?</h2>
+        <p class="lead">Если один вектор можно собрать из остальных, он не даёт нового направления. В этом и состоит идея линейной зависимости.</p>
+        <p>Возьмём стрелки <span class="math">v₁=(1,0)</span>, <span class="math">v₂=(0,1)</span>, <span class="math">v₃=(1,1)</span>. Третья стрелка — сумма первых двух. Три записи есть, но независимых направлений только два.</p>
+        <figure class="figure">
+          <svg viewBox="0 0 580 290" role="img" aria-labelledby="vectors-title vectors-desc">
+            <title id="vectors-title">Третий вектор равен сумме первых двух</title>
+            <desc id="vectors-desc">Синий горизонтальный вектор v1 и синий вертикальный v2 образуют оранжевый диагональный v3. Оранжевый вектор не добавляет нового направления.</desc>
+            <defs><marker id="vector-blue" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9" fill="#2358cf"/></marker><marker id="vector-orange" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9" fill="#df681a"/></marker></defs>
+            <line class="axis" x1="65" y1="228" x2="346" y2="228" marker-end="url(#axis-arrow)"/><line class="axis" x1="75" y1="256" x2="75" y2="30" marker-end="url(#axis-arrow)"/>
+            <line class="blue" x1="75" y1="228" x2="207" y2="228" marker-end="url(#vector-blue)"/>
+            <line class="blue" x1="75" y1="228" x2="75" y2="96" marker-end="url(#vector-blue)"/>
+            <line x1="207" y1="228" x2="207" y2="96" stroke="#b7c2d6" stroke-width="2" stroke-dasharray="5 5"/>
+            <line x1="75" y1="96" x2="207" y2="96" stroke="#b7c2d6" stroke-width="2" stroke-dasharray="5 5"/>
+            <line class="orange" x1="75" y1="228" x2="207" y2="96" marker-end="url(#vector-orange)"/>
+            <text class="blue-text" x="160" y="251">v₁ = (1,0)</text><text class="blue-text" x="86" y="77">v₂ = (0,1)</text>
+            <text class="orange-text" x="216" y="94">v₃ = (1,1)</text>
+            <text x="373" y="95">v₃ = v₁ + v₂</text><text x="373" y="122">Нового направления нет.</text>
+            <text x="373" y="160">Базис плоскости:</text><text class="blue-text" x="373" y="185">{v₁, v₂}</text>
+          </svg>
+          <figcaption>Два независимых вектора дают координаты любой точки на плоскости. Третий здесь избыточен.</figcaption>
+        </figure>
+        <h3>Формальная проверка</h3>
+        <div class="formula">λ₁v₁ + ··· + λₖvₖ = 0</div>
+        <p>Если это равенство возможно <em>только</em> при всех <span class="math">λᵢ=0</span>, векторы независимы. Если есть хотя бы один ненулевой коэффициент, они зависимы. Так лекция проверяет независимость через однородную систему и метод Гаусса.</p>
+        <div class="two-col">
+          <div><h4>Span — всё, что можно собрать</h4><p><span class="math">span(v₁,…,vₖ)</span> — множество всех их линейных комбинаций. Из двух независимых стрелок на рисунке можно получить любую точку плоскости.</p></div>
+          <div><h4>Базис — без пробелов и повторов</h4><p>Базис одновременно порождает всё пространство и состоит из независимых векторов. Координаты любого вектора в выбранном базисе определены однозначно.</p></div>
+        </div>
+        <p><strong>Размерность</strong> — число векторов в базисе. <strong>Ранг</strong> матрицы — число независимых столбцов, равное числу независимых строк. Если <span class="math">A</span> имеет размер <span class="math">m×n</span>, то <span class="math">rank(A) ≤ min(m,n)</span>. Полный ранг значит равенство с этим минимумом.</p>
+        <div class="callout"><strong>Пример из данных.</strong><p>Пусть один показатель — продажи в понедельник, второй — во вторник, а третий всегда равен их сумме. Третья колонка таблицы удобна человеку, но независимой информации не добавляет. Так ранг обнаруживает дублирование признаков.</p></div>
+        <p>Когда находишь базис пространства столбцов методом Гаусса, бери столбцы <strong>исходной</strong> матрицы, номера которых стали опорными. Операции над строками помогают выбрать номера, но меняют сами значения столбцов.</p>
+        <p class="video-link">Визуальное объяснение этой идеи: <a href="https://www.youtube.com/watch?v=k7RM-ot2NWY" target="_blank" rel="noopener noreferrer">3Blue1Brown — linear combinations, span and basis ↗</a>.</p>
+        <p class="source-line">Слайды 25–29: <a href="ТОСИИ-р.1-2_ч.5.pdf">часть 5</a>. Книга: главы 2.5–2.6, стр. 40–48.</p>
+      </section>
+
+      <section class="lesson" id="maps">
+        <h2><span class="n">6.</span> Линейное отображение, образ и ядро</h2>
+        <p class="lead">Отображение — правило, которое переводит вход в выход. Линейное отображение не ломает сложение и растяжение: преобразовать сумму означает то же самое, что преобразовать слагаемые и затем сложить.</p>
+        <div class="formula">T(x + y) = T(x) + T(y) &nbsp;;&nbsp; T(λx) = λT(x)</div>
+        <p>Отсюда сразу следует <span class="math">T(0)=0</span>. Поэтому в тесте это быстрый способ отвергнуть нелинейный вариант. Если известны образы базисных векторов <span class="math">e₁,e₂</span>, то их координаты становятся <strong>столбцами матрицы</strong> отображения. Например, <span class="math">T(e₁)=(2,1)</span> и <span class="math">T(e₂)=(0,3)</span> дают:</p>
+        <div class="formula">A =
+          <span class="matrix" aria-label="матрица: 2, 0; 1, 3"><span class="row"><span>2</span><span>0</span></span><span class="row"><span>1</span><span>3</span></span></span>
+        </div>
+        <h3>Образ: каких выходов можно достичь?</h3>
+        <p>Для <span class="math">T(x)=Ax</span> образ состоит из всех линейных комбинаций столбцов <span class="math">A</span>. Его размерность — <span class="math">rank(A)</span>. Если некоторые столбцы повторяют направления других, множество возможных выходов сужается.</p>
+        <h3>Ядро: что преобразование «не замечает»?</h3>
+        <p>Ядро — все входы, для которых выход равен нулю: <span class="math">ker(T)={x:T(x)=0}</span>. Рассмотрим <span class="math">T(x,y,z)=(x+y,z)</span>. Два первых числа смешиваются в одну сумму. Выход <span class="math">(0,0)</span> получается, например, из <span class="math">(1,−1,0)</span>, потому что <span class="math">1+(−1)=0</span>.</p>
+        <figure class="figure">
+          <svg viewBox="0 0 600 205" role="img" aria-labelledby="kernel-title kernel-desc">
+            <title id="kernel-title">Преобразование теряет разницу между x и y</title>
+            <desc id="kernel-desc">На входе три числа x, y, z. Преобразование выдаёт два числа x плюс y и z. Прибавление вектора один, минус один, ноль не меняет выход.</desc>
+            <rect x="15" y="32" width="160" height="110" fill="#eaf0ff" stroke="#2358cf"/>
+            <text class="blue-text" x="34" y="64">Вход: (x, y, z)</text><text x="33" y="94">Напр. (2, 3, 4)</text><text x="33" y="120">или (3, 2, 4)</text>
+            <path d="M180 87H268" class="axis" marker-end="url(#axis-arrow)"/>
+            <rect x="272" y="38" width="118" height="99" fill="#fff2e8" stroke="#df681a"/><text x="291" y="75">T</text><text x="291" y="104">x + y, z</text>
+            <path d="M394 87H463" class="axis" marker-end="url(#axis-arrow)"/>
+            <rect x="468" y="32" width="117" height="110" fill="#eaf0ff" stroke="#2358cf"/><text class="blue-text" x="488" y="69">Выход</text><text x="498" y="101">(5, 4)</text>
+            <text class="orange-text" x="44" y="181">Разница (1, −1, 0) пропадает: это направление ядра.</text>
+          </svg>
+          <figcaption>Реальный смысл ядра — информация, которую нельзя восстановить по выходу.</figcaption>
+        </figure>
+        <div class="formula">dim(ker T) + dim(Im T) = dim(входа)</div>
+        <p>В примере независимых выходных направлений два, потерянное направление одно, а вход трёхмерный: <span class="math">1 + 2 = 3</span>. Это теорема о ранге и ядре со слайда 39. И образ, и ядро сами являются подпространствами.</p>
+        <p class="video-link">Самое наглядное видео по этому разделу: <a href="https://www.youtube.com/watch?v=uQhTuRlWMxw" target="_blank" rel="noopener noreferrer">3Blue1Brown — inverse matrices, column space and null space ↗</a>.</p>
+        <p class="source-line">Слайды 30–39: <a href="ТОСИИ-р.1-2_ч.5.pdf">часть 5</a>, <a href="ТОСИИ-р.1-2_ч.6.pdf">часть 6</a>, <a href="ТОСИИ-р.1-2_ч.7.pdf">часть 7</a>. Книга: глава 2.7, стр. 48–61.</p>
+      </section>
+
+      <section class="lesson" id="coordinates">
+        <h2><span class="n">7.</span> Смена базиса: та же стрелка, другие координаты</h2>
+        <p class="lead">Координаты зависят от выбранных осей. Местоположение не меняется, когда мы меняем сетку карты; меняются только числа, которыми его описываем.</p>
+        <p>В стандартном базисе <span class="math">e₁=(1,0), e₂=(0,1)</span> вектор <span class="math">v=(3,2)</span> означает «три вправо, два вверх». Выберем другой базис <span class="math">b₁=(1,0), b₂=(1,1)</span>. Тогда <span class="math">v = 1·b₁ + 2·b₂</span>, и его новые координаты — <span class="math">[v]ᵦ=(1,2)</span>.</p>
+        <figure class="figure">
+          <svg viewBox="0 0 580 290" role="img" aria-labelledby="basis-change-title basis-change-desc">
+            <title id="basis-change-title">Один вектор в двух базисах</title>
+            <desc id="basis-change-desc">Оранжевая стрелка v равна три, два в обычной системе координат. В новом базисе b1 равно один, ноль и b2 равно один, один она записывается как один, два.</desc>
+            <line class="axis" x1="50" y1="235" x2="350" y2="235" marker-end="url(#axis-arrow)"/><line class="axis" x1="70" y1="255" x2="70" y2="32" marker-end="url(#axis-arrow)"/>
+            <line class="blue" x1="70" y1="235" x2="130" y2="235" marker-end="url(#vector-blue)"/>
+            <line class="blue" x1="70" y1="235" x2="130" y2="175" marker-end="url(#vector-blue)"/>
+            <line x1="130" y1="175" x2="190" y2="115" stroke="#2358cf" stroke-width="2" stroke-dasharray="5 4"/>
+            <line x1="190" y1="115" x2="250" y2="115" stroke="#2358cf" stroke-width="2" stroke-dasharray="5 4"/>
+            <line class="orange" x1="70" y1="235" x2="250" y2="115" marker-end="url(#vector-orange)"/>
+            <text class="blue-text" x="104" y="257">b₁</text><text class="blue-text" x="134" y="171">b₂</text>
+            <text class="orange-text" x="255" y="112">v</text>
+            <text x="374" y="91">Обычные координаты:</text><text class="orange-text" x="374" y="119">v = (3, 2)</text>
+            <text x="374" y="162">Новый базис:</text><text class="blue-text" x="374" y="190">[v]ᵦ = (1, 2)</text>
+          </svg>
+          <figcaption>Сравни не сами пары чисел, а то, сколько раз каждый базисный вектор нужно взять, чтобы получить ту же стрелку.</figcaption>
+        </figure>
+        <p>Матрица перехода <span class="math">S</span> собирается из <em>новых</em> базисных векторов, записанных в старых координатах. Поэтому <span class="math">[v]стар = S[v]нов</span>, а обратный перевод делает <span class="math">S⁻¹</span>.</p>
+        <div class="formula">Ã = T⁻¹AS &nbsp;;&nbsp; для одного базиса: Ã = S⁻¹AS</div>
+        <p>Первая формула из лекции относится к линейному отображению между двумя пространствами: на входе базис меняет <span class="math">S</span>, на выходе — <span class="math">T</span>. Если начальное и конечное пространство одно и то же и базис меняется одинаково, получается вторая формула; такие матрицы называются <strong>подобными</strong>. Смысл отображения при этом остаётся прежним.</p>
+        <p class="video-link">Для этого раздела: <a href="https://www.youtube.com/watch?v=P2LTAUO1TdA" target="_blank" rel="noopener noreferrer">3Blue1Brown — change of basis ↗</a>.</p>
+        <p class="source-line">Слайды 31–36: <a href="ТОСИИ-р.1-2_ч.6.pdf">часть 6</a>. Книга: глава 2.7.2, стр. 55–58.</p>
+      </section>
+
+      <section class="lesson" id="affine">
+        <h2><span class="n">8.</span> Аффинное пространство: сдвинули подпространство</h2>
+        <p class="lead">Сдвиг не меняет форму прямой или плоскости, но меняет её положение. Этим аффинное пространство отличается от векторного подпространства, которое обязано содержать ноль.</p>
+        <div class="formula">L = x₀ + U = {x₀ + u : u ∈ U}</div>
+        <p>Здесь <span class="math">U</span> задаёт направления движения, а <span class="math">x₀</span> — точку, с которой начинаем. В <span class="math">ℝ²</span> прямая <span class="math">y=2x+1</span> — сдвиг прямой <span class="math">y=2x</span> вверх на 1. Первая аффинна, вторая к тому же является подпространством.</p>
+        <p>Если система <span class="math">Ax=b</span> совместна, множество её решений можно записать как <span class="math">xₚ+ker(A)</span>. Значит, это аффинное пространство размерности <span class="math">n−rank(A)</span>, где <span class="math">n</span> — число неизвестных. Если система несовместна, множество решений пусто.</p>
+        <div class="two-col">
+          <div><h4>Прямая и плоскость</h4><p>Аффинную прямую можно записать как <span class="math">x=x₀+λv</span>. Для плоскости нужны два независимых направления: <span class="math">x=x₀+λv+μw</span>.</p></div>
+          <div><h4>Знакомый пример из ML</h4><p>Выражение <span class="math">f(x)=Ax+c</span> с ненулевым смещением <span class="math">c</span> — аффинное. В моделях это смещение часто называют <em>bias</em>. В строгом смысле линейное отображение должно переводить 0 в 0, а здесь <span class="math">f(0)=c</span>.</p></div>
+        </div>
+        <div class="callout orange"><strong>Ловушка формулировок.</strong><p>В машинном обучении выражение <span class="math">Ax+c</span> иногда называют «линейным слоем». На экзамене по определениям лекции при <span class="math">c≠0</span> это <em>аффинное</em> отображение.</p></div>
+        <p class="source-line">Слайды 39–42: <a href="ТОСИИ-р.1-2_ч.7.pdf">часть 7</a>. Книга: глава 2.8, стр. 61–63.</p>
+      </section>
+
+      <section class="quick-map" aria-label="Как решать вопросы теста">
+        <h3>Как быстро распознавать вопросы теста</h3>
+        <div class="decision">
+          <p><strong>Умножение матриц?</strong><br>Сначала проверь внутренние размеры, затем порядок действий.</p>
+          <p><strong>Система уравнений?</strong><br>Ищи противоречивую строку и свободные переменные.</p>
+          <p><strong>Подпространство?</strong><br>Проверь ноль, сложение и умножение на число.</p>
+          <p><strong>Базис?</strong><br>Нужны сразу независимость и порождение всего пространства.</p>
+          <p><strong>Ранг и ядро?</strong><br>Ранг — число независимых выходных направлений; остальные направления могут теряться в ядре.</p>
+          <p><strong>Линейное или аффинное?</strong><br>Подставь ноль: у линейного отображения выход должен быть нулём.</p>
+        </div>
+      </section>
+
+      <section class="quiz" id="quiz">
+        <h2>Проверь себя: 12 вопросов</h2>
+        <p class="quiz-intro">Поставь таймер на 12 минут. В каждом вопросе ровно один верный ответ; ключ пока не показываю, чтобы можно было проверить себя.</p>
+        <div class="quiz-progress"><span id="quiz-count">0 из 12 отвечено</span><div class="quiz-progress-track" aria-hidden="true"><div class="quiz-progress-fill" id="quiz-progress-fill"></div></div></div>
+        <form id="quiz-form">
+          <fieldset class="question"><legend><span class="qnum">1.</span> A ∈ ℝ²×³, B ∈ ℝ³×⁴. Каков размер AB?</legend>
+            <div class="options">
+              <label><input type="radio" name="q1" value="А"><span class="option-letter">А)</span> 3×3</label>
+              <label><input type="radio" name="q1" value="Б"><span class="option-letter">Б)</span> 2×4</label>
+              <label><input type="radio" name="q1" value="В"><span class="option-letter">В)</span> 4×2</label>
+              <label><input type="radio" name="q1" value="Г"><span class="option-letter">Г)</span> произведение не определено.</label>
+            </div>
+          </fieldset>
+          <fieldset class="question"><legend><span class="qnum">2.</span> Чему равно (AB)ᵀ?</legend>
+            <div class="options">
+              <label><input type="radio" name="q2" value="А"><span class="option-letter">А)</span> AᵀBᵀ</label>
+              <label><input type="radio" name="q2" value="Б"><span class="option-letter">Б)</span> BᵀAᵀ</label>
+              <label><input type="radio" name="q2" value="В"><span class="option-letter">В)</span> AB</label>
+              <label><input type="radio" name="q2" value="Г"><span class="option-letter">Г)</span> BA</label>
+            </div>
+          </fieldset>
+          <fieldset class="question"><legend><span class="qnum">3.</span> При исключении Гаусса получена строка [0 0 0 | 5]. Что известно о системе?</legend>
+            <div class="options">
+              <label><input type="radio" name="q3" value="А"><span class="option-letter">А)</span> единственное решение</label>
+              <label><input type="radio" name="q3" value="Б"><span class="option-letter">Б)</span> бесконечно много решений</label>
+              <label><input type="radio" name="q3" value="В"><span class="option-letter">В)</span> решений нет</label>
+              <label><input type="radio" name="q3" value="Г"><span class="option-letter">Г)</span> нужен ранг исходной матрицы.</label>
+            </div>
+          </fieldset>
+          <fieldset class="question"><legend><span class="qnum">4.</span> В совместной системе четыре неизвестных и две свободные переменные. Сколько решений?</legend>
+            <div class="options">
+              <label><input type="radio" name="q4" value="А"><span class="option-letter">А)</span> одно</label>
+              <label><input type="radio" name="q4" value="Б"><span class="option-letter">Б)</span> два</label>
+              <label><input type="radio" name="q4" value="В"><span class="option-letter">В)</span> бесконечно много, с одним параметром</label>
+              <label><input type="radio" name="q4" value="Г"><span class="option-letter">Г)</span> бесконечно много, с двумя параметрами.</label>
+            </div>
+          </fieldset>
+          <fieldset class="question"><legend><span class="qnum">5.</span> Какое множество является подпространством ℝ²?</legend>
+            <div class="options">
+              <label><input type="radio" name="q5" value="А"><span class="option-letter">А)</span> y=2x+1</label>
+              <label><input type="radio" name="q5" value="Б"><span class="option-letter">Б)</span> y=2x</label>
+              <label><input type="radio" name="q5" value="В"><span class="option-letter">В)</span> x&gt;0</label>
+              <label><input type="radio" name="q5" value="Г"><span class="option-letter">Г)</span> x²+y²=1.</label>
+            </div>
+          </fieldset>
+          <fieldset class="question"><legend><span class="qnum">6.</span> В ℝ² взяты (1,0),(0,1),(1,1). Какое утверждение верно?</legend>
+            <div class="options">
+              <label><input type="radio" name="q6" value="А"><span class="option-letter">А)</span> они образуют базис ℝ²</label>
+              <label><input type="radio" name="q6" value="Б"><span class="option-letter">Б)</span> они линейно независимы</label>
+              <label><input type="radio" name="q6" value="В"><span class="option-letter">В)</span> они порождают ℝ², но зависимы</label>
+              <label><input type="radio" name="q6" value="Г"><span class="option-letter">Г)</span> они порождают только прямую.</label>
+            </div>
+          </fieldset>
+          <fieldset class="question"><legend><span class="qnum">7.</span> A ∈ ℝ³×⁵, rank(A)=3. Чему равна размерность ker A?</legend>
+            <div class="options">
+              <label><input type="radio" name="q7" value="А"><span class="option-letter">А)</span> 0</label>
+              <label><input type="radio" name="q7" value="Б"><span class="option-letter">Б)</span> 2</label>
+              <label><input type="radio" name="q7" value="В"><span class="option-letter">В)</span> 3</label>
+              <label><input type="radio" name="q7" value="Г"><span class="option-letter">Г)</span> 5.</label>
+            </div>
+          </fieldset>
+          <fieldset class="question"><legend><span class="qnum">8.</span> T(e₁)=(2,1), T(e₂)=(0,3). Какая матрица задаёт T в стандартном базисе?</legend>
+            <div class="options">
+              <label><input type="radio" name="q8" value="А"><span class="option-letter">А)</span> <span class="matrix" aria-label="2 1; 0 3"><span class="row"><span>2</span><span>1</span></span><span class="row"><span>0</span><span>3</span></span></span></label>
+              <label><input type="radio" name="q8" value="Б"><span class="option-letter">Б)</span> <span class="matrix" aria-label="2 0; 1 3"><span class="row"><span>2</span><span>0</span></span><span class="row"><span>1</span><span>3</span></span></span></label>
+              <label><input type="radio" name="q8" value="В"><span class="option-letter">В)</span> <span class="matrix" aria-label="1 3; 2 0"><span class="row"><span>1</span><span>3</span></span><span class="row"><span>2</span><span>0</span></span></span></label>
+              <label><input type="radio" name="q8" value="Г"><span class="option-letter">Г)</span> <span class="matrix" aria-label="2 3; 1 0"><span class="row"><span>2</span><span>3</span></span><span class="row"><span>1</span><span>0</span></span></span></label>
+            </div>
+          </fieldset>
+          <fieldset class="question"><legend><span class="qnum">9.</span> Каково ядро T(x,y,z)=(x+y,z)?</legend>
+            <div class="options">
+              <label><input type="radio" name="q9" value="А"><span class="option-letter">А)</span> span{(1,1,0)}</label>
+              <label><input type="radio" name="q9" value="Б"><span class="option-letter">Б)</span> span{(1,−1,0)}</label>
+              <label><input type="radio" name="q9" value="В"><span class="option-letter">В)</span> span{(0,0,1)}</label>
+              <label><input type="radio" name="q9" value="Г"><span class="option-letter">Г)</span> {0}.</label>
+            </div>
+          </fieldset>
+          <fieldset class="question"><legend><span class="qnum">10.</span> Как выглядит матрица того же отображения после смены одного базиса на новый с матрицей перехода S?</legend>
+            <div class="options">
+              <label><input type="radio" name="q10" value="А"><span class="option-letter">А)</span> SAS⁻¹</label>
+              <label><input type="radio" name="q10" value="Б"><span class="option-letter">Б)</span> S⁻¹AS</label>
+              <label><input type="radio" name="q10" value="В"><span class="option-letter">В)</span> SA</label>
+              <label><input type="radio" name="q10" value="Г"><span class="option-letter">Г)</span> AS⁻¹.</label>
+            </div>
+          </fieldset>
+          <fieldset class="question"><legend><span class="qnum">11.</span> Что верно для f(x)=Ax+c при c≠0?</legend>
+            <div class="options">
+              <label><input type="radio" name="q11" value="А"><span class="option-letter">А)</span> оно линейно, так как содержит матрицу</label>
+              <label><input type="radio" name="q11" value="Б"><span class="option-letter">Б)</span> оно аффинно и f(0)=c</label>
+              <label><input type="radio" name="q11" value="В"><span class="option-letter">В)</span> его ядро обязательно всё пространство</label>
+              <label><input type="radio" name="q11" value="Г"><span class="option-letter">Г)</span> оно не может описывать прямую.</label>
+            </div>
+          </fieldset>
+          <fieldset class="question"><legend><span class="qnum">12.</span> Какое множество является группой по умножению?</legend>
+            <div class="options">
+              <label><input type="radio" name="q12" value="А"><span class="option-letter">А)</span> ℝ</label>
+              <label><input type="radio" name="q12" value="Б"><span class="option-letter">Б)</span> ℝ∖{0}</label>
+              <label><input type="radio" name="q12" value="В"><span class="option-letter">В)</span> все квадратные матрицы данного размера</label>
+              <label><input type="radio" name="q12" value="Г"><span class="option-letter">Г)</span> неотрицательные действительные числа.</label>
+            </div>
+          </fieldset>
+        </form>
+        <div class="quiz-actions">
+          <button class="copy-btn" type="button" id="copy-answers">Скопировать мои ответы</button>
+          <span class="answers-preview" id="answers-preview" aria-live="polite">Выбери варианты — здесь появится строка для чата.</span>
+        </div>
+        <p class="small">Кнопка собирает ответы в одну строку, например «1Б 2Б 3В». Она не раскрывает ключ и не меняет вопросы. Отправь строку в чат — разберём каждый ответ.</p>
+      </section>
+
+      <footer class="footer">
+        <p><strong>Источники для этого урока:</strong> локальная лекция «1–2. Линейна алгебра» (слайды 1–42) и книга <a href="mml-book.pdf">Mathematics for Machine Learning</a> (глава 2). Видео 3Blue1Brown служат дополнительными визуальными объяснениями; перечень тем и формул для подготовки задают слайды лекции.</p>
+      </footer>
+    </main>
+
+    <aside class="side" aria-label="Напоминания для теста">
+      <div class="side-inner">
+        <h2>Запомни для теста</h2>
+        <div class="note"><strong>Ax = b</strong><p>Несколько ограничений выполняются одновременно. Проверь, есть ли решение вообще.</p></div>
+        <div class="note"><strong>Размер произведения</strong><p>(m×n)(n×k) даёт m×k. Порядок множителей важен.</p></div>
+        <div class="note"><strong>Свободная переменная</strong><p>Если система совместна, она означает бесконечно много решений.</p></div>
+        <div class="note"><strong>Базис</strong><p>Нужно и породить всё пространство, и не иметь лишних векторов.</p></div>
+        <div class="note"><strong>Ядро + образ</strong><p>Число потерянных направлений плюс число независимых выходов равно размерности входа.</p></div>
+        <div class="note"><strong>Аффинное ≠ линейное</strong><p>При f(x)=Ax+c и c≠0 точка 0 переходит в c.</p></div>
+      </div>
+    </aside>
+  </div>
+</body>
+</html>

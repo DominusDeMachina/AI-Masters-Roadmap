@@ -1,0 +1,16 @@
+PREFIX lab: <https://example.org/security-lab#>
+
+# Two review queues in the pilot: a reported loss and a missing linked report.
+SELECT ?result ?reason WHERE {
+  ?result a lab:SignalResult .
+  {
+    ?result lab:hasSynchronizedReport ?report .
+    ?report a lab:LostFix .
+    BIND ("reported loss" AS ?reason)
+  } UNION {
+    ?result a lab:SignalResult .
+    FILTER NOT EXISTS { ?result lab:hasSynchronizedReport ?anyReport }
+    BIND ("no linked report" AS ?reason)
+  }
+}
+ORDER BY ?result

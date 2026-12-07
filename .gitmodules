@@ -1,0 +1,3 @@
+[submodule "pentest-ontology"]
+	path = pentest-ontology
+	url = https://github.com/DominusDeMachina/pentest-ontology.git

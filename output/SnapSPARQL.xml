@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<layout>
+    <VSNode splits="1.0">
+        <HSNode splits="0.5 0.5">
+            <CNode>
+                <Component label="Snap SPARQL Query">
+                    <Property id="pluginId" value="snap-sparql-query-plugin.SnapSPARQLQuery"/>
+                </Component>
+            </CNode>
+            <CNode>
+                <Component label="Snap SPARQL Query">
+                    <Property id="pluginId" value="snap-sparql-query-plugin.SnapSPARQLQuery"/>
+                </Component>
+            </CNode>
+        </HSNode>
+    </VSNode>
+</layout>

@@ -1,0 +1,458 @@
+Prefix: : <https://example.org/osint-seismic#>
+Prefix: owl: <http://www.w3.org/2002/07/owl#>
+Prefix: xsd: <http://www.w3.org/2001/XMLSchema#>
+Prefix: rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+Ontology: <https://example.org/osint-seismic>
+Annotations:
+    rdfs:label "Проверка на съобщения за земетресения по открити източници"@bg,
+    rdfs:label "Open-source verification of earthquake reports"@en,
+    rdfs:comment "Teaching model. DocumentVersion denotes an edition in the public-source corpus. A verification case records a single assessment of a claim. All example individuals, claims and values are illustrative."@en
+
+ObjectProperty: containsClaim
+    Annotations: rdfs:label "съдържа твърдение"@bg
+    Domain: DocumentVersion
+    Range: Claim
+    InverseOf: inVersion
+
+ObjectProperty: inVersion
+    Annotations: rdfs:label "във версия"@bg
+    Domain: Claim
+    Range: DocumentVersion
+
+ObjectProperty: versionOf
+    Annotations: rdfs:label "версия на"@bg
+    Domain: DocumentVersion
+    Range: Document
+    InverseOf: hasVersion
+    Characteristics: Functional
+
+ObjectProperty: hasVersion
+    Annotations: rdfs:label "има версия"@bg
+    Domain: Document
+    Range: DocumentVersion
+
+ObjectProperty: revises
+    Annotations: rdfs:label "заменя предходна версия"@bg
+    Domain: DocumentVersion
+    Range: DocumentVersion
+    InverseOf: revisedBy
+    Characteristics: Asymmetric, Irreflexive
+
+ObjectProperty: revisedBy
+    Annotations: rdfs:label "заменена от версия"@bg
+    Domain: DocumentVersion
+    Range: DocumentVersion
+
+ObjectProperty: derivedFromClaim
+    Annotations: rdfs:label "произлиза от твърдение"@bg
+    Domain: Claim
+    Range: Claim
+    InverseOf: sourceForClaim
+    Characteristics: Irreflexive
+
+ObjectProperty: sourceForClaim
+    Annotations: rdfs:label "източник на твърдение"@bg
+    Domain: Claim
+    Range: Claim
+
+ObjectProperty: hasSubject
+    Annotations: rdfs:label "има за предмет"@bg
+    Domain: InformationEntity
+    Range: WorldEntity or InformationEntity
+    InverseOf: isSubjectOf
+
+ObjectProperty: isSubjectOf
+    Annotations: rdfs:label "предмет е на"@bg
+    Domain: WorldEntity or InformationEntity
+    Range: InformationEntity
+
+ObjectProperty: publishedBy
+    Annotations: rdfs:label "публикуван от"@bg
+    Domain: Document
+    Range: Organization
+
+ObjectProperty: candidateEvent
+    Annotations: rdfs:label "възможно събитие"@bg
+    Domain: VerificationCase
+    Range: SeismicEvent
+
+ObjectProperty: hasOutcome
+    Annotations: rdfs:label "има резултат"@bg
+    Domain: VerificationCase
+    Range: VerificationOutcome
+    Characteristics: Functional
+
+DataProperty: catalogIdentifier
+    Annotations: rdfs:label "идентификатор в каталога"@bg
+    Domain: CatalogRecord
+    Range: xsd:string
+
+DataProperty: originTime
+    Annotations: rdfs:label "начален момент на труса"@bg
+    Domain: OriginTimeClaim
+    Range: xsd:dateTime
+
+DataProperty: publishedAt
+    Annotations: rdfs:label "момент на публикуване"@bg
+    Domain: DocumentVersion
+    Range: xsd:dateTime
+
+DataProperty: latitude
+    Annotations: rdfs:label "географска ширина"@bg
+    Domain: EpicenterClaim
+    Range: xsd:decimal
+
+DataProperty: longitude
+    Annotations: rdfs:label "географска дължина"@bg
+    Domain: EpicenterClaim
+    Range: xsd:decimal
+
+DataProperty: magnitudeValue
+    Annotations: rdfs:label "стойност на магнитуда"@bg
+    Domain: MagnitudeClaim
+    Range: xsd:decimal
+
+DataProperty: magnitudeType
+    Annotations: rdfs:label "вид магнитуд"@bg
+    Domain: MagnitudeClaim
+    Range: xsd:string
+
+Class: WorldEntity
+    Annotations: rdfs:label "Обект от реалния свят"@bg, rdfs:label "Real-world entity"@en
+
+Class: SeismicEvent
+    Annotations: rdfs:label "Сеизмично събитие"@bg, rdfs:label "Seismic event"@en
+    SubClassOf: WorldEntity
+
+Class: Earthquake
+    Annotations: rdfs:label "Земетресение"@bg, rdfs:label "Earthquake"@en
+    SubClassOf: SeismicEvent
+
+Class: TectonicEarthquake
+    Annotations: rdfs:label "Тектонско земетресение"@bg, rdfs:label "Tectonic earthquake"@en
+    SubClassOf: Earthquake
+
+Class: VolcanicEarthquake
+    Annotations: rdfs:label "Вулканично земетресение"@bg, rdfs:label "Volcanic earthquake"@en
+    SubClassOf: Earthquake
+
+Class: InducedEarthquake
+    Annotations: rdfs:label "Индуцирано земетресение"@bg, rdfs:label "Induced earthquake"@en
+    SubClassOf: Earthquake
+
+Class: ReportedEarthquake
+    Annotations: rdfs:label "Земетресение с публикувано твърдение"@bg, rdfs:label "Earthquake described by a published claim"@en
+    SubClassOf: Earthquake
+    EquivalentTo: Earthquake and (isSubjectOf some (Claim and (inVersion some DocumentVersion)))
+
+Class: SeismicExplosion
+    Annotations: rdfs:label "Взрив със сеизмичен сигнал"@bg, rdfs:label "Seismically recorded explosion"@en
+    SubClassOf: SeismicEvent
+
+Class: Organization
+    Annotations: rdfs:label "Организация"@bg, rdfs:label "Organization"@en
+    SubClassOf: WorldEntity
+
+Class: SeismicAgency
+    Annotations: rdfs:label "Сеизмологична служба"@bg, rdfs:label "Seismological agency"@en
+    SubClassOf: Organization
+
+Class: NewsOutlet
+    Annotations: rdfs:label "Медия"@bg, rdfs:label "News outlet"@en
+    SubClassOf: Organization
+
+Class: ResearchInstitution
+    Annotations: rdfs:label "Научноизследователска организация"@bg, rdfs:label "Research institution"@en
+    SubClassOf: Organization
+
+Class: InformationEntity
+    Annotations: rdfs:label "Информационен обект"@bg, rdfs:label "Information entity"@en
+
+Class: Document
+    Annotations: rdfs:label "Документ"@bg, rdfs:label "Document"@en
+    SubClassOf: InformationEntity
+
+Class: ScientificDocument
+    Annotations: rdfs:label "Научен документ"@bg, rdfs:label "Scientific document"@en
+    SubClassOf: Document
+
+Class: SeismicBulletin
+    Annotations: rdfs:label "Сеизмологичен бюлетин"@bg, rdfs:label "Seismic bulletin"@en
+    SubClassOf: ScientificDocument
+
+Class: CatalogRecord
+    Annotations: rdfs:label "Запис в сеизмичен каталог"@bg, rdfs:label "Seismic catalog record"@en
+    SubClassOf: ScientificDocument
+
+Class: ScientificArticle
+    Annotations: rdfs:label "Научна статия"@bg, rdfs:label "Scientific article"@en
+    SubClassOf: ScientificDocument
+
+Class: MacroseismicReport
+    Annotations: rdfs:label "Макросеизмичен доклад"@bg, rdfs:label "Macroseismic report"@en
+    SubClassOf: ScientificDocument
+
+Class: MediaPublication
+    Annotations: rdfs:label "Медийна публикация"@bg, rdfs:label "Media publication"@en
+    SubClassOf: Document
+
+Class: NewsArticle
+    Annotations: rdfs:label "Новинарска статия"@bg, rdfs:label "News article"@en
+    SubClassOf: MediaPublication
+
+Class: NewsAgencyDispatch
+    Annotations: rdfs:label "Съобщение на информационна агенция"@bg, rdfs:label "News agency dispatch"@en
+    SubClassOf: MediaPublication
+
+Class: MapDocument
+    Annotations: rdfs:label "Картографски документ"@bg, rdfs:label "Map document"@en
+    SubClassOf: Document
+
+Class: EpicenterMap
+    Annotations: rdfs:label "Карта на епицентрите"@bg, rdfs:label "Epicenter map"@en
+    SubClassOf: MapDocument
+
+Class: ShakingIntensityMap
+    Annotations: rdfs:label "Карта на интензивността на труса"@bg, rdfs:label "Shaking intensity map"@en
+    SubClassOf: MapDocument
+
+Class: RevisedDocument
+    Annotations: rdfs:label "Документ с преработена версия"@bg, rdfs:label "Document with a revised version"@en
+    SubClassOf: Document
+    EquivalentTo: Document and (hasVersion some RevisedVersion)
+
+Class: DocumentVersion
+    Annotations: rdfs:label "Версия на документ"@bg, rdfs:label "Document version"@en,
+        rdfs:comment "A particular edition of a document in the public-source corpus."@en
+    SubClassOf: InformationEntity
+
+Class: RevisedVersion
+    Annotations: rdfs:label "Преработена версия"@bg, rdfs:label "Revised version"@en
+    SubClassOf: DocumentVersion
+    EquivalentTo: DocumentVersion and (revises some DocumentVersion)
+
+Class: SupersededVersion
+    Annotations: rdfs:label "Заменена версия"@bg, rdfs:label "Superseded version"@en
+    SubClassOf: DocumentVersion
+    EquivalentTo: DocumentVersion and (revisedBy some DocumentVersion)
+
+Class: BulletinVersion
+    Annotations: rdfs:label "Версия на сеизмологичен бюлетин"@bg, rdfs:label "Seismic bulletin version"@en
+    SubClassOf: DocumentVersion
+    EquivalentTo: DocumentVersion and (versionOf some SeismicBulletin)
+
+Class: ArticleVersion
+    Annotations: rdfs:label "Версия на новинарска статия"@bg, rdfs:label "News article version"@en
+    SubClassOf: DocumentVersion
+    EquivalentTo: DocumentVersion and (versionOf some NewsArticle)
+
+Class: MagnitudeOnlyVersion
+    Annotations: rdfs:label "Версия само с твърдения за магнитуд"@bg, rdfs:label "Version containing only magnitude claims"@en,
+        rdfs:comment "Only magnitude claims are in scope for this version. Inferring this type requires evidence of closure in addition to at least one magnitude claim."@en
+    SubClassOf: DocumentVersion
+    EquivalentTo: DocumentVersion and (containsClaim some MagnitudeClaim) and (containsClaim only MagnitudeClaim)
+
+Class: MultiClaimVersion
+    Annotations: rdfs:label "Версия с няколко твърдения"@bg, rdfs:label "Version with multiple claims"@en
+    SubClassOf: DocumentVersion
+    EquivalentTo: DocumentVersion and (containsClaim min 2 Claim)
+
+Class: Claim
+    Annotations: rdfs:label "Твърдение"@bg, rdfs:label "Claim"@en
+    SubClassOf: InformationEntity
+
+Class: MagnitudeClaim
+    Annotations: rdfs:label "Твърдение за магнитуд"@bg, rdfs:label "Magnitude claim"@en
+    SubClassOf: Claim
+
+Class: SourcedMagnitudeClaim
+    Annotations: rdfs:label "Твърдение за магнитуд с проследим произход"@bg, rdfs:label "Magnitude claim with a traced source claim"@en
+    SubClassOf: MagnitudeClaim
+    EquivalentTo: MagnitudeClaim and (derivedFromClaim some Claim)
+
+Class: MomentMagnitudeClaim
+    Annotations: rdfs:label "Твърдение за моментен магнитуд"@bg, rdfs:label "Moment magnitude claim"@en
+    SubClassOf: MagnitudeClaim
+    EquivalentTo: MagnitudeClaim and (magnitudeType value "Mw")
+
+Class: LocationClaim
+    Annotations: rdfs:label "Твърдение за местоположение"@bg, rdfs:label "Location claim"@en
+    SubClassOf: Claim
+
+Class: EpicenterClaim
+    Annotations: rdfs:label "Твърдение за епицентър"@bg, rdfs:label "Epicenter claim"@en
+    SubClassOf: LocationClaim
+
+Class: DepthClaim
+    Annotations: rdfs:label "Твърдение за дълбочина"@bg, rdfs:label "Depth claim"@en
+    SubClassOf: LocationClaim
+
+Class: OriginTimeClaim
+    Annotations: rdfs:label "Твърдение за началния момент на труса"@bg, rdfs:label "Claim about earthquake origin time"@en
+    SubClassOf: Claim
+
+Class: FeltReportClaim
+    Annotations: rdfs:label "Твърдение за усетен трус"@bg, rdfs:label "Claim about felt shaking"@en
+    SubClassOf: Claim
+
+Class: PerceivedIntensityClaim
+    Annotations: rdfs:label "Твърдение за усетена интензивност"@bg, rdfs:label "Perceived intensity claim"@en
+    SubClassOf: FeltReportClaim
+
+Class: FeltDurationClaim
+    Annotations: rdfs:label "Твърдение за усетена продължителност"@bg, rdfs:label "Felt duration claim"@en
+    SubClassOf: FeltReportClaim
+
+Class: EventIdentificationClaim
+    Annotations: rdfs:label "Твърдение за идентификация на събитие"@bg, rdfs:label "Event identification claim"@en
+    SubClassOf: Claim
+
+Class: EventTypeClaim
+    Annotations: rdfs:label "Твърдение за вида на събитието"@bg, rdfs:label "Event type claim"@en
+    SubClassOf: EventIdentificationClaim
+
+Class: CatalogIdentityClaim
+    Annotations: rdfs:label "Твърдение за съответствие със запис в каталог"@bg, rdfs:label "Catalog identification claim"@en
+    SubClassOf: EventIdentificationClaim
+
+Class: VerificationCase
+    Annotations: rdfs:label "Случай на проверка"@bg, rdfs:label "Verification case"@en,
+        rdfs:comment "A single assessment. hasSubject links the case to the claim under examination, and candidateEvent records possible event matches."@en
+    SubClassOf: InformationEntity
+
+Class: AmbiguousEventCase
+    Annotations: rdfs:label "Проверка с няколко възможни земетресения"@bg, rdfs:label "Case with multiple candidate earthquakes"@en
+    SubClassOf: VerificationCase
+    EquivalentTo: VerificationCase and (candidateEvent min 2 Earthquake)
+
+Class: ConclusiveCase
+    Annotations: rdfs:label "Проверка с категоричен резултат"@bg, rdfs:label "Case with a conclusive outcome"@en
+    SubClassOf: VerificationCase
+    EquivalentTo: VerificationCase and (hasOutcome some {supported, refuted})
+
+Class: SupportedCase
+    Annotations: rdfs:label "Проверка с потвърдено твърдение"@bg, rdfs:label "Case with a supported claim"@en
+    SubClassOf: ConclusiveCase
+    EquivalentTo: VerificationCase and (hasOutcome value supported)
+
+Class: RefutedCase
+    Annotations: rdfs:label "Проверка с опровергано твърдение"@bg, rdfs:label "Case with a refuted claim"@en
+    SubClassOf: ConclusiveCase
+    EquivalentTo: VerificationCase and (hasOutcome value refuted)
+
+Class: InconclusiveCase
+    Annotations: rdfs:label "Проверка с неопределен резултат"@bg, rdfs:label "Case with an inconclusive outcome"@en
+    SubClassOf: VerificationCase
+    EquivalentTo: VerificationCase and (hasOutcome value inconclusive)
+
+Class: VerificationOutcome
+    Annotations: rdfs:label "Резултат от проверка"@bg, rdfs:label "Verification outcome"@en
+    SubClassOf: InformationEntity
+
+DisjointClasses: WorldEntity, InformationEntity
+
+DisjointClasses: SeismicEvent, Organization
+
+DisjointClasses: Document, DocumentVersion, Claim, VerificationCase, VerificationOutcome
+
+DisjointClasses: Earthquake, SeismicExplosion
+
+Individual: quakeA
+    Annotations: rdfs:label "Учебно земетресение A"@bg
+    Types: Earthquake
+
+Individual: quakeB
+    Annotations: rdfs:label "Учебно земетресение B"@bg
+    Types: Earthquake
+
+Individual: agency
+    Annotations: rdfs:label "Учебна сеизмологична служба"@bg
+    Types: SeismicAgency
+
+Individual: outlet
+    Annotations: rdfs:label "Учебна медия"@bg
+    Types: NewsOutlet
+
+Individual: bulletin
+    Annotations: rdfs:label "Учебен бюлетин"@bg
+    Types: SeismicBulletin
+    Facts: publishedBy agency
+
+Individual: article
+    Annotations: rdfs:label "Учебна статия"@bg
+    Types: NewsArticle
+    Facts: publishedBy outlet
+
+Individual: bulletinV1
+    Annotations: rdfs:label "Първа версия на бюлетина"@bg
+    Types: DocumentVersion, containsClaim only MagnitudeClaim
+    Facts: versionOf bulletin, containsClaim estimateV1
+
+Individual: bulletinV2
+    Annotations: rdfs:label "Втора версия на бюлетина"@bg
+    Types: DocumentVersion
+    Facts: versionOf bulletin, revises bulletinV1, containsClaim estimateV2, containsClaim timeClaim
+
+Individual: articleV1
+    Annotations: rdfs:label "Първа версия на статията"@bg
+    Types: DocumentVersion
+    Facts: versionOf article, containsClaim articleEstimate
+
+Individual: estimateV1
+    Annotations: rdfs:label "Първоначална оценка"@bg
+    Types: MagnitudeClaim
+    Facts: hasSubject quakeA, magnitudeValue "5.2"^^xsd:decimal, magnitudeType "Mw"
+
+Individual: estimateV2
+    Annotations: rdfs:label "Актуализирана оценка"@bg
+    Types: MagnitudeClaim
+    Facts: hasSubject quakeA, magnitudeValue "4.9"^^xsd:decimal, magnitudeType "Mw"
+
+Individual: timeClaim
+    Annotations: rdfs:label "Твърдение за началния момент"@bg
+    Types: OriginTimeClaim
+    Facts: hasSubject quakeA, originTime "2020-01-01T10:00:00Z"^^xsd:dateTime
+
+Individual: articleEstimate
+    Annotations: rdfs:label "Оценка, цитирана в статията"@bg
+    Types: MagnitudeClaim
+    Facts: hasSubject quakeA, derivedFromClaim estimateV1, magnitudeValue "5.2"^^xsd:decimal, magnitudeType "Mw"
+
+Individual: unmatchedReport
+    Annotations: rdfs:label "Съобщение за усетен трус без идентификация"@bg
+    Types: FeltReportClaim
+
+Individual: supported
+    Annotations: rdfs:label "Потвърдено"@bg
+    Types: VerificationOutcome
+
+Individual: refuted
+    Annotations: rdfs:label "Опровергано"@bg
+    Types: VerificationOutcome
+
+Individual: inconclusive
+    Annotations: rdfs:label "Неопределено"@bg
+    Types: VerificationOutcome
+
+Individual: confirmedCheck
+    Annotations: rdfs:label "Проверка дали статията предава първата оценка"@bg
+    Types: VerificationCase
+    Facts: hasSubject articleEstimate, hasOutcome supported
+
+Individual: wrongTimeClaim
+    Annotations: rdfs:label "Учебно твърдение с погрешен час"@bg
+    Types: OriginTimeClaim
+    Facts: hasSubject quakeA, originTime "2020-01-01T15:00:00Z"^^xsd:dateTime
+
+Individual: rejectedCheck
+    Annotations: rdfs:label "Проверка на погрешния час"@bg
+    Types: VerificationCase
+    Facts: hasSubject wrongTimeClaim, hasOutcome refuted
+
+Individual: ambiguousCheck
+    Annotations: rdfs:label "Проверка с два възможни труса"@bg
+    Types: VerificationCase
+    Facts: hasSubject unmatchedReport, candidateEvent quakeA, candidateEvent quakeB, hasOutcome inconclusive
+
+DifferentIndividuals: quakeA, quakeB, estimateV2, timeClaim, supported, refuted, inconclusive
